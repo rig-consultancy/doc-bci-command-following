@@ -1,0 +1,36 @@
+# Addendum A-BLOCK to config/o4_protocol.yaml - blocked pseudo-command design in task-free DoC EEG (step O4.B1).
+# POST HOC: written 2026-12-02 after all O4 results were known, BEFORE this analysis was run.
+# FROZEN: SHA-256 in config/addendum_A_BLOCK.sha256; git tag O4-addendum-A-BLOCK-frozen.
+status: FROZEN
+drafted_utc: 2026-12-02
+authorization: user request 2026-12-02 ("perform above" = options B1, B2, B3 for the ACCT/conference M2 paper)
+step: O4.B1
+purpose: >
+  Many bedside motor-imagery paradigms give commands in blocks (several "left" trials, then several "right" trials).
+  Slow EEG changes over a night (sleep stages, drowsiness, electrode drift) then become correlated with the labels.
+  A trial-wise label-permutation test assumes exchangeable trials and may then report command-following that is not
+  there (the mechanism discussed in the Goldfine 2013 reanalysis). A block-wise permutation keeps the time structure.
+  This addendum measures both in the same task-free DoC EEG used for the primary safety endpoint (O4.06).
+
+data: same as O4.06 - all 41 unique DoC recordings (D3), C3/C4 primary montage, clean 30-s windows from Objective 2.
+pseudo_trials: >
+  identical to O4.06: 200 non-overlapping 4-s segments drawn with the SAME per-recording seed as O4.06 (so the onsets are
+  identical), time-sorted; first 100 = training phase, last 100 = test phase. Processing, epochs, rejection (150 uV),
+  detector (CSP + shrinkage LDA) and 1000 permutations unchanged.
+labels:
+  random: as O4.06 (reproduced as a sanity check; must equal outputs/o4_06_doc_null.csv exactly)
+  blocked: within each phase, trials are assigned in consecutive blocks of b trials, alternating left/right, starting
+           class drawn at random (separate seed = O4.06 seed + 1). Block sizes b = 5 (10 blocks per class per phase),
+           b = 10 (primary; 5 blocks per class per phase) and b = 50 (two blocks: one switch per phase, extreme case).
+tests:
+  trialwise: one-sided permutation of test labels across trials (the prespecified O4 rule), p < 0.05.
+  blockwise: one-sided permutation of whole-block labels among test blocks (block structure kept), p < 0.05,
+             1000 random block permutations; for b = 50 the block test is not possible (only 2 blocks) and is not reported.
+endpoints:
+  - false-alarm rate (Wilson 95 % CI) for each label design x test, among evaluable recordings
+  - mean test AUC
+no_stop_rule: exploratory; results are reported whatever they are.
+reporting: labelled post hoc in every document and paper; deviation D4 in docs/deviations.md.
+limitations_known_in_advance: >
+  sensitivity of the block-wise test in healthy people cannot be measured here because OpenBMI and BCI IV-2a trials are
+  in random order; the block-wise test is expected to be conservative.

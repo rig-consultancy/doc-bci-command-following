@@ -1,0 +1,125 @@
+# Addendum A-EXT to config/o4_protocol.yaml - use of the University of Bath MI-BCI DoC cohort (step O4.13).
+# Written BEFORE any access to the Bath data (access not granted as of 2026-10-26).
+# FROZEN: SHA-256 in config/addendum_A_EXT.sha256; git tag O4-addendum-A-EXT-frozen.
+# The frozen protocol says (inputs.external_bath): "if it arrives, a frozen addendum defines its use", and lists Bath as
+# the data that "would allow M2 sensitivity in patients" (open_items_not_blocking).
+# PRESPECIFIED with respect to the Bath data, but written after all internal O4 results were known (quoted below).
+status: FROZEN
+drafted_utc: 2026-10-26
+frozen_utc: 2026-10-26T07:59:59Z
+authorization: user request 2026-10-26 ("write and freeze the Bath addenda for O3 (A-EXT) and O4 now, one step at a time with my approval"); user approval "approve O4 A-EXT" 2026-10-26
+step: O4.13
+
+dataset:
+  citation: "Coyle D, Du Bois N, Korik A (2026) Motor-imagery brain-computer interface electroencephalography and behavioural
+             assessment datasets in prolonged disorders of consciousness. University of Bath Research Data Archive.
+             https://doi.org/10.15125/BATH-01632"
+  cohort_reported: {UWS: 14, MCS: 17, LIS: 11, able_bodied: 2}
+  recording_reported: daytime structured MI-BCI sessions; continuous EEG with event triggers; session-level CRS-R and WHIM
+  access: restricted; needs Raji's ethics approval or waiver and an approved data-access request (not yet sent)
+
+why_this_matters: >
+  O4 could not measure M2 (command-following) in patients: the internal DoC data are overnight EEG without a task, so
+  only the false-alarm rate was measured (5.3 %, 2/38). Healthy detection was 53.7 % (29/54). Bath has motor-imagery
+  sessions in DoC and LIS patients, so it is the only available way to estimate M2 in patients, and its repeated
+  sessions are the only way to estimate between-day noise for M1 (the protocol caveat: within-night halves give a
+  lower bound only).
+
+# ---------------------------------------------------------------------------------------
+# Step 0 - metadata only (before any EEG sample or label is analysed)
+# ---------------------------------------------------------------------------------------
+metadata_declarations:
+  rule: >
+    Read only file lists, channel names, sampling rates, event codes and the paradigm description. Write them, and the
+    choices below, into state/O4_13_metadata.json and commit it BEFORE any EEG analysis. No diagnosis or CRS-R is read.
+  declare:
+    - the two motor-imagery classes and their event codes (the "commands"); M2 is two-class as frozen; if the paradigm
+      has more classes, the two classes named first by the dataset authors are used and the choice is recorded
+    - "montage: C3 and C4 if both are recorded; otherwise the nearest homologous central pair by 10-20 position"
+    - train/test split per participant (see module2.split)
+    - number of sessions per participant and which sessions are usable (file readable, both classes present)
+  loader: a Bath reader is written and unit-tested on file structure only (channel count, sampling rate, number of
+          events per class); it never reads labels of group or CRS-R
+
+# ---------------------------------------------------------------------------------------
+# Module 2 on Bath - command-following in patients (primary aim of this addendum)
+# ---------------------------------------------------------------------------------------
+module2:
+  pipeline: the frozen M2 pipeline UNCHANGED (src/o4/mi.py) - resample 250 Hz, 8-30 Hz zero-phase FIR, epoch 0.5-2.5 s,
+            150 microvolt peak-to-peak rejection, CSP + shrinkage LDA, 1000-permutation test, positive if p < 0.05 (one-sided)
+  split: >
+    chronological, never random: if a participant has two or more usable sessions, train on the first and test on the
+    last; with one session, train on the first half of its runs and test on the second half. Recorded in step 0.
+  minimum_trials: at least 20 kept trials per class in training AND in testing after rejection; otherwise the
+                  participant is "not assessable" (reported separately, never counted as "not detected")
+  blinding: detection results for every participant are written to outputs/o4_13_m2_results.csv and its SHA-256 is
+            recorded BEFORE the group file (UWS/MCS/LIS/able-bodied) is opened
+  endpoints:
+    primary_patient_sensitivity: >
+      proportion of LIS participants detected, with Wilson 95 % CI. LIS patients are conscious and can follow commands,
+      so they are the patient positive control; this is the closest available estimate of M2 sensitivity in patients.
+    secondary:
+      - proportion detected in MCS and in UWS separately (Wilson 95 % CI); DESCRIPTIVE - a positive in UWS is reported as
+        "command-following detected", never as a false alarm, because covert command-following is known to occur in UWS
+      - MCS vs UWS detection proportions, Fisher exact test, exploratory
+      - Spearman correlation of test AUC with CRS-R total (session of the test data), if CRS-R is supplied
+      - agreement with the dataset authors' own reported BCI outcome per participant, if supplied (descriptive)
+    safety_check: >
+      false-alarm rate with the test labels shuffled once per participant (seeded), all groups pooled; target <= 5 %,
+      Wilson 95 % CI. This repeats the frozen safety_secondary endpoint on patient EEG.
+    reference: able-bodied participants (n = 2) listed only
+  expectations_written_before_data:
+    - healthy detection was 53.7 % with 100 + 100 trials; patients usually give fewer trials and noisier EEG, so LIS
+      detection below that is expected; a "not detected" result never shows absence of awareness
+    - with 11 LIS the Wilson CI is wide (for example 6/11 gives about 0.28 to 0.79)
+
+# ---------------------------------------------------------------------------------------
+# Module 1 on Bath - between-session reliability of the index (secondary aim)
+# ---------------------------------------------------------------------------------------
+module1:
+  input: per-session rel_alpha__C3-C4 values produced by Objective-2 step O2.15 (addendum A2, pipeline unchanged); O4
+         never computes the index itself. If O2.15 provides only participant-level values, this part is not performed.
+  objective2_addendum: /Users/sulaxan/Raji/objective2_eeg_features/config/o2_addendum_A2_external_validation.yaml
+  objective2_addendum_sha256: af3fe6e0007f2f0be543fd8b4d5c76d44404c2d450301c0a3aa944eac2b49dd9
+  population: participants with at least two sessions with a valid index (all groups; group not used)
+  analysis: first vs second usable session; ICC(2,1) absolute agreement with 2000-resample bootstrap CI, SEM, MDC95
+            and Bland-Altman, computed exactly as frozen in module1_monitoring.reliability
+  comparison: the between-session MDC95 is reported next to the within-night MDC95 (0.0248); a larger value is expected
+              (different days, daytime state); the ratio shows how much the within-night figure underestimates noise
+  caveat: daytime awake EEG in a different cohort and montage; the result describes between-day noise in that setting
+
+# ---------------------------------------------------------------------------------------
+# Module 3 on Bath - reports with a real previous recording (descriptive)
+# ---------------------------------------------------------------------------------------
+module3:
+  what: >
+    one report per participant from the frozen rule engine UNCHANGED, with M2 results from this addendum and, where
+    available, a real previous session for rule R2 (change judged against the between-session MDC95 if computed,
+    otherwise the frozen within-night MDC95, stated in the report). The DoC cohort percentile in M1 uses the 38
+    development patients, as frozen.
+  audit: 0 forbidden phrases; every number traced to an output file; fired-rule distribution by group (descriptive)
+  not_allowed: reports are never shown to clinicians or used for any participant; research evaluation only
+
+# ---------------------------------------------------------------------------------------
+# General
+# ---------------------------------------------------------------------------------------
+settings:
+  seed: 20261020          # the O4 protocol seed
+  permutations: 1000
+  bootstrap_resamples: 2000
+stop_rules:
+  - "shuffled-label false-alarm rate above 10 % -> stop; M2 is not safe as specified on patient EEG"
+  - "mean test accuracy above 0.90 in any group -> leakage audit (split, events, labels) before reporting"
+  - any SHA-256 mismatch (frozen protocol, this addendum, A2, saved results before the group join) stops the step
+  - "fewer than 5 assessable LIS participants -> primary endpoint not reported (counts only)"
+claim_scope:
+  allowed: technical performance of M2 on patient MI-BCI EEG (LIS positive control; detection proportions in MCS and
+           UWS, descriptive), between-session noise of the M1 index, behaviour of the M3 rules with real repeat recordings
+  not_allowed: diagnosis; claiming a UWS participant is "aware" or a "misdiagnosis"; clinical utility; pooling LIS with
+               MCS or UWS; reading "not detected" as absence of awareness
+outputs:
+  - state/O4_13_metadata.json (step 0, committed before any EEG analysis)
+  - outputs/o4_13_m2_results.csv (written and hashed before the group join), outputs/o4_13_m2_summary.csv
+  - outputs/o4_13_m1_between_session.csv (if per-session values exist)
+  - outputs/o4_13_reports/ (one per participant) and outputs/o4_13_rule_counts.csv
+  - state/O4_13.json and docs/review/O4_13.md

@@ -1,0 +1,15 @@
+# Environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+uv.lock
+
+# Patient- and participant-level data never go to git; inputs are frozen O1-O3 outputs (verified by hash in O4.01).
+data/
+*.npz
+*.mat
+*.edf
+logs/

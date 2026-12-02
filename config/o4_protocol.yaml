@@ -1,0 +1,238 @@
+# Objective 4 - prespecified protocol for the interpretable BCI-oriented neurorehabilitation framework (O4.00)
+#
+# STATUS: FROZEN (O4.00 approved 2026-10-20). Nothing in this file had been applied to patient or participant data when
+# it was frozen. Its SHA-256 is in config/o4_protocol.sha256 (git tag "O4.00-approved"). Every later change is logged in docs/deviations.md with a reason.
+protocol_version: 0.1
+status: FROZEN
+drafted_utc: 2026-10-20
+frozen_utc: 2026-10-20T06:04:33+00:00
+
+objective_wording:
+  used: >
+    To develop an interpretable, BCI-oriented neurorehabilitation framework that combines EEG biomarkers (from
+    Objective 2) with the Objective-3 predictive models, to support assessment and rehabilitation decisions for
+    patients with disorders of consciousness (DoC).
+  source: >
+    Informal wording chosen by the user on 2026-10-20 (deviation D1). The user stated that the proposal objectives
+    were revised from an earlier motor-imagery version to the DoC version; the verbatim revised O4 sentence has not
+    been supplied. When it is, it is compared with this protocol and any mismatch is logged, not silently edited.
+  proposal_traceability:
+    "interpretable": [M1 one-number index with known direction and uncertainty, M3 rule table written in plain words, O4.10 language audit]
+    "BCI-oriented": [M2 motor-imagery command-following module (O4.05-O4.08)]
+    "EEG biomarkers (O2)": [M1 relative alpha C3-C4 from the frozen O2 matrix, O4.02-O4.04]
+    "O3 predictive models": [M1 out-of-fold B1 probability and O3 primary-model probability, shown with intervals (O4.02)]
+    "support assessment": [M1 cohort position and smallest real change, M2 command-following test, M3 report]
+    "rehabilitation decisions": [M1 monitoring of change between recordings (O4.04), M3 prespecified reassessment prompts]
+    "patients with DoC": [all M1/M3 analyses on the 38-patient primary set; M2 false-alarm test on DoC EEG (O4.06)]
+
+aim: >
+  To build and evaluate, without clinical claims, a transparent three-module framework: (M1) an EEG slowing index with
+  its uncertainty and smallest real change for monitoring, (M2) a motor-imagery command-following test with controlled
+  false-alarm rate, and (M3) a rule-based per-patient report that combines M1 and M2 and states its own limits.
+
+design_basis: >
+  Objective 3 found no reliable MCS-vs-VS/UWS classifier (primary AUC 0.512); the single relative-alpha index had
+  AUC 0.670 (p = 0.040) and within-night ICC 0.911. O4 therefore uses EEG as a monitoring and command-following aid,
+  never as a diagnostic classifier (objective3 docs/HANDOVER_O4.md).
+
+claim_scope:
+  allowed: [technical performance of each module on existing data, reliability and smallest real change of the index,
+            false-alarm rate of the command-following test on DoC EEG, sensitivity of that test in healthy participants,
+            correctness and coverage of the rule logic]
+  not_allowed: [diagnosis of MCS or VS/UWS, detection of covert awareness in DoC patients (no DoC motor-imagery data),
+                clinical utility or improved outcomes, effect of any rehabilitation, real-time or bedside readiness,
+                anything about children (all patients are adults), between-day reliability (only within-night data)]
+  evaluation_stage: "pre-clinical technical validation (DECIDE-AI: before first clinical use); no patient decision is made"
+
+# ---------------------------------------------------------------------------------------
+# Inputs (read-only; nothing upstream is recomputed or modified). O4.01 recomputes every hash and stops on a mismatch.
+# ---------------------------------------------------------------------------------------
+inputs:
+  objective1:
+    root: /Users/sulaxan/Raji/objective1_eeg_harmonization
+    commit: d45d7f8
+    harmonized_checksums: outputs/harmonized/SHA256SUMS
+    harmonized_checksums_sha256: 8ea4fe5c5a9835db7e7370e1ddf14cbb498e935a069117f9336f2936cbd8e44e
+    doc_raw: data/raw/mendeley_doc    # 42 EDF, CC BY 4.0; filenames contain the diagnosis, headers a birth date
+    openbmi_session2: data/raw/openbmi/session2   # 54 participants, MI offline (train) + online (test) phases; local
+    openbmi_session1: "Google Drive copy (My Drive/Raji_PhD/objective1_eeg_harmonization/data/raw/openbmi/session1); needed only by O4.08"
+    bciiv2a: "Google Drive copy (My Drive/Raji_PhD/objective1_eeg_harmonization/data/raw/bciiv2a_bnci); needed only by O4.07"
+  objective2:
+    root: /Users/sulaxan/Raji/objective2_eeg_features
+    commit: 44d466b
+    feature_matrix: outputs/final/O2_feature_matrix_labelled.parquet
+    feature_matrix_sha256: ed1cf47b79f12da5d8a9174133cd85b59e8cdba2d4e52fdc51b969d517a85f03
+    split_night: outputs/o2_09_split_night.csv
+    split_night_sha256: 7ec4b92256cc9649a75100bffe5ac26c9c91072a398d1f9ee18ed5a460b7607d
+  objective3:
+    root: /Users/sulaxan/Raji/objective3_ml_classification
+    commit: bfcba3c
+    tag: O3-revision-1.1
+    handover: outputs/final/O3_per_patient_handover.csv
+    handover_sha256: 75986d93654e5e898ae430066fe0a11e0d3561f591ebc75ce7c539f914133414
+    locked_model: outputs/final/O3_locked_model.joblib
+    locked_model_sha256: 3a5539023da5b066beceb0eb1ff55c3e39a3ab9740e02ea3cb090d6f2a2f5c9b
+    final_checksums: outputs/final/SHA256SUMS
+    final_checksums_sha256: a05ae899a9e7d31f5497c23c05b0a2ea78e0e8307c940652b24b505dc40bc1e0
+  external_bath: "NOT AVAILABLE (access not granted as of 2026-10-20); if it arrives, a frozen addendum defines its use"
+
+# ---------------------------------------------------------------------------------------
+# Module 1 - monitoring: EEG slowing index (O4.02-O4.04)
+# ---------------------------------------------------------------------------------------
+module1_monitoring:
+  index: rel_alpha__C3-C4   # = O3 baseline B1; prespecified in O1 from literature, not chosen on O2/O3 results
+  population: O3 primary set, 38 patients (11 MCS, 27 VS/UWS); no imputation
+  per_patient_output:
+    - index value and its percentile within the whole 38-patient cohort (diagnosis not used for the percentile)
+    - descriptive position relative to the MCS and VS/UWS distributions (median, IQR); never a predicted class
+    - O3 out-of-fold B1 probability and O3 primary-model probability with its 2.5-97.5 % repeat range (from the handover)
+    - flag "EEG does not separate the groups for this patient" when the primary-model interval contains 0.5
+  direction_statement: >
+    In this overnight dataset more slowing (lower relative alpha) was MORE common in MCS than in VS/UWS, opposite to
+    daytime studies; this may reflect preserved sleep. The report never labels a direction of change as improvement.
+  reliability:
+    data: O2 split-night first-half and second-half values of rel_alpha__C3-C4
+    icc: ICC(2,1) absolute agreement (primary), ICC(3,1) consistency (sensitivity); 2000 bootstrap resamples of patients
+    sem: SD of the whole-cohort first-half and second-half values (pooled) x sqrt(1 - ICC)
+    mdc95: 1.96 x sqrt(2) x SEM  (smallest change that exceeds measurement noise with 95 % confidence)
+    also_report: Bland-Altman bias and 95 % limits of agreement; MDC on log scale if the differences scale with the mean
+    caveat: within-night halves give a LOWER bound on noise; between-day noise is unknown and likely larger
+  monitoring_evaluation:   # O4.04, no real repeated recordings exist
+    null_false_change: proportion of patients whose |second - first| exceeds MDC95 (target about 5 %, report with Wilson CI);
+                       MDC estimated leave-one-patient-out so a patient never sets its own threshold
+    detection_curve: >
+      simulated true changes of 0.5, 1, 1.5, 2 and 3 x MDC95 added to the second-half value of each patient
+      (1000 simulations per size, seed below); report the proportion detected (power curve). Descriptive.
+
+# ---------------------------------------------------------------------------------------
+# Module 2 - BCI command-following: motor imagery (O4.05-O4.08)
+# ---------------------------------------------------------------------------------------
+module2_command_following:
+  question: >
+    Can a person's EEG be shown to follow "imagine left hand / imagine right hand" commands, with a strictly controlled
+    false-alarm rate? This is the standard active-paradigm approach to covert command-following in DoC.
+  data:
+    development: OpenBMI session 2, 54 healthy participants; train on the offline phase (100 trials), test on the online
+                 phase (100 trials); left vs right hand; the two phases never mix
+    replication: BCI Competition IV-2a, 9 participants, session T -> session E, left vs right hand only (O4.07)
+    cross_session: OpenBMI session 1 -> session 2, personalisation scenario (O4.08)
+    null_doc: DoC overnight EEG (Mendeley), no task; used only to measure false alarms (O4.06)
+  montages:
+    primary: [C3, C4]                     # present in OpenBMI, BCI IV-2a and every DoC recording
+    secondary: [F3, F4, C3, C4, O1, O2]   # all EEG channels common to the 42 DoC recordings; OpenBMI only
+    reference: 20 OpenBMI sensorimotor channels used by the dataset authors   # sanity benchmark only
+  epoch: 0.5-2.5 s after the cue; trials rejected only by a label-blind amplitude rule fixed below
+  preprocessing: >
+    resample to 250 Hz, 8-30 Hz band-pass (zero-phase FIR), per-trial linear detrend; reject a trial if any channel
+    exceeds 150 microvolt peak-to-peak (applied identically to all classes, labels not used)
+  detector:
+    primary: CSP (2 channels -> both filters, 2 log-variance features; more channels -> 3 filters per class) + shrinkage LDA
+    secondary: log band power mu (8-13 Hz) and beta (13-30 Hz) per channel + L2 logistic regression
+    fitted_on: training phase of the same participant only (personalised); never on test trials
+  decision_rule:
+    statistic: test-phase AUC of the detector score
+    null: 1000 permutations of the test-phase labels (detector fixed); p = (1 + count AUC_perm >= AUC_obs) / 1001
+    positive: "'command-following detected' if p < 0.05 (one-sided)"
+  endpoints:
+    safety_primary: >
+      false-alarm rate = proportion of DoC null recordings declared "detected" with random pseudo-commands; one
+      recording per patient, 200 pseudo-trials of 4 s drawn from clean O1/O2 windows, labels assigned at random
+      (seeded), same pipeline and rule. Target <= 5 %; reported with Wilson 95 % CI.
+    safety_secondary: false-alarm rate in healthy participants with test labels shuffled once (seeded)
+    sensitivity: proportion of healthy OpenBMI participants detected (expected roughly 45-60 %; dataset authors report
+                 53.7 % MI BCI illiteracy); Wilson 95 % CI
+    accuracy: mean test accuracy and AUC across participants (reference - dataset authors' mean 71.1 %)
+  alarms:
+    - healthy mean test accuracy > 0.90 with the primary montage -> leakage audit before reporting
+    - DoC false-alarm rate > 10 % -> stop; the test is not safe as specified
+  limitation: no DoC motor-imagery recordings are available (Bath access not granted), so M2 sensitivity in patients is unknown
+
+# ---------------------------------------------------------------------------------------
+# Module 3 - decision-support report (O4.09-O4.10)
+# ---------------------------------------------------------------------------------------
+module3_report:
+  form: one-page plain-language report per patient (Markdown and PDF), generated only from M1/M2 outputs and data-quality fields
+  rules:   # evaluated in this order; every fired rule is printed with its reason
+    R0_quality: "fewer than the O2 minimum clean C3-C4 windows -> 'EEG quality insufficient; repeat the recording'; no other rule fires"
+    R1_no_separation: "primary-model interval contains 0.5 -> 'EEG does not separate MCS from VS/UWS for this patient; rely on clinical assessment (CRS-R)'"
+    R2_change: "|index change since the previous recording| > MDC95 -> 'EEG changed more than measurement noise; consider a repeat CRS-R' (direction-neutral)"
+    R2b_no_change: "|change| <= MDC95 -> 'no change beyond measurement noise'"
+    R2c_first: "no previous recording -> 'baseline recording; change can be judged at the next recording'"
+    R3_cf_detected: "M2 positive -> 'EEG followed commands; consider expert CRS-R and a repeat BCI session'"
+    R3b_cf_not_detected: "M2 negative -> 'no command-following detected; this does NOT show absence of awareness (about half of healthy people are not detected)'"
+    R3c_cf_not_assessed: "no MI recording -> 'command-following not assessed'"
+  always_printed:
+    - "research use only; not a diagnosis"
+    - "adults only"
+    - "labels from the dataset authors (no CRS-R)"
+    - "overnight sleep may explain slowing"
+    - "within-night reliability only"
+  forbidden_language:   # any predicted diagnosis, direction-of-recovery words, or treatment instructions
+    - "is MCS"
+    - "is VS"
+    - "is UWS"
+    - "diagnosed"
+    - "improved"
+    - "worsened"
+    - "recovery"
+    - "prognosis"
+    - "treatment instructions (any imperative about therapy or medication)"
+  evaluation:
+    - O4.09 decision-table tests covering every rule and every rule combination (100 % coverage required)
+    - O4.10 reports generated for all 38 patients (M2 = not assessed; change = baseline) plus simulated second
+      recordings from O4.04; automated audit - 0 forbidden phrases, every number traced to an output file
+    - O4.10 distribution of fired rules across patients (descriptive)
+    - checklist mapping against DECIDE-AI items that apply before first clinical use
+
+# ---------------------------------------------------------------------------------------
+# General settings
+# ---------------------------------------------------------------------------------------
+settings:
+  seed: 20261020
+  bootstrap_resamples: 2000
+  permutations: 1000
+  threads: 1 per worker (OMP_NUM_THREADS=1)
+  unit: patient (DoC) or participant (healthy); trials and windows are never pooled across people for a person-level claim
+  leakage_guards:
+    - every fitted step (CSP, scaler, LDA/LR) is fitted on the training phase only (scikit-learn Pipeline)
+    - unit test: random labels must give AUC about 0.5 and a positive rate about 5 %
+    - MDC thresholds for a patient are never estimated from that patient (leave-one-patient-out in O4.04)
+robustness:   # O4.11
+  - M1: ICC(3,1) instead of ICC(2,1); MDC on log scale; without the 3 most extreme split-night differences
+  - M1: index = O2 slowing_ratio__C3-C4 instead of relative alpha (descriptive)
+  - M2: secondary detector; secondary and reference montages; epoch 0.5-3.5 s; rejection threshold 100 and 200 microvolt
+  - M2: DoC null with 100 and 400 pseudo-trials; null from first vs second half of the night separately
+  - M3: rule outputs when MDC is doubled (allowance for unknown between-day noise)
+
+# ---------------------------------------------------------------------------------------
+# Steps and gates (each stops for human approval -> git tag O4.xx-approved)
+# ---------------------------------------------------------------------------------------
+steps:
+  O4.00: protocol freeze (this file)
+  O4.01: input verification (all hashes; 38-patient primary set; DoC channel availability; OpenBMI session-2 files readable; no analysis)
+  O4.02: M1 index and per-patient cohort position (with O3 probabilities and intervals)
+  O4.03: M1 reliability (ICC, SEM, MDC95, Bland-Altman)
+  O4.04: M1 monitoring evaluation (null false-change rate, detection curve)
+  O4.05: M2 command-following in healthy participants (OpenBMI session 2; sensitivity, accuracy)
+  O4.06: M2 false-alarm rate on DoC null EEG and on shuffled healthy labels (primary safety endpoint)
+  O4.07: M2 replication on BCI IV-2a and montage comparison (needs the Drive copy restored)
+  O4.08: M2 cross-session personalisation (OpenBMI session 1 -> 2; needs the Drive copy restored)
+  O4.09: M3 rule engine and decision-table tests
+  O4.10: M3 reports for all patients, language and number audit, DECIDE-AI mapping
+  O4.11: robustness
+  O4.12: freeze, framework card, report, manuscript and thesis chapter
+reporting: [all modules and endpoints reported (no selective reporting), DECIDE-AI mapping, code and frozen outputs with SHA-256]
+
+open_items_not_blocking:
+  - verbatim revised O4 wording from Raji's proposal (D1)
+  - Bath DoC motor-imagery data (access not granted); would allow M2 sensitivity in patients
+  - supervisor review of O3; PI sign-off of O2
+
+review_decisions:   # O4.00 approval by the user, 2026-10-20: "approve O4.00 - items 1-7 as recommended"
+  1: informal O4 wording used, logged as D1; verbatim revised sentence to be supplied later
+  2: monitoring index rel_alpha__C3-C4 (O3 baseline B1), never a diagnosis
+  3: MDC95 from split-night halves accepted as a lower bound on between-recording noise
+  4: M2 primary montage C3/C4, CSP + shrinkage LDA, permutation p < 0.05, stop if DoC false alarms > 10 %
+  5: DoC false-alarm rate is the primary (safety) endpoint of M2; healthy sensitivity secondary
+  6: report rules R0-R3 and forbidden-language list accepted
+  7: BCI IV-2a and OpenBMI session 1 restored from Google Drive when O4.07/O4.08 are reached

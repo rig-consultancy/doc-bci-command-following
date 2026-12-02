@@ -1,0 +1,33 @@
+[project]
+name = "o4"
+version = "0.1.0"
+description = "Objective 4: interpretable BCI-oriented neurorehabilitation framework for disorders of consciousness (monitoring, command-following, decision-support report)"
+requires-python = "==3.12.*"
+dependencies = [
+    "numpy==2.5.3",        # pinned to the Objective-1/2/3 versions
+    "scipy==1.18.1",
+    "pandas==3.0.6",
+    "pyarrow==25.0.1",
+    "pyyaml==6.0.3",
+    "matplotlib==3.11.2",
+    "scikit-learn==1.9.1", # same version as Objective 3 (needed to load the locked O3 model)
+    "joblib==1.6.0",       # same as Objective 3 (locked model)
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/fetch_references.py" = ["E501"]  # literal Europe PMC query strings
+"scripts/verify_completeness.py" = ["E501"]  # one requirement per line
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
