@@ -40,29 +40,33 @@ def edge(src, dst, extra=""):
                  f'target="{dst}"><mxGeometry relative="1" as="geometry"/></mxCell>')
 
 
-W = 250
+W = 330
 vertex("Sensitivity (healthy, real motor imagery)", "title", 0, 0, W, 30)
-vertex("Safety (DoC, no task)", "title", 540, 0, W, 30)
-h1 = vertex("<b>OpenBMI</b>: 54 participants<br>train: offline phase, test: online phase<br>(100 trials each)<br><br>"
-            "<b>BCI Competition IV-2a</b>: 9 participants<br>train: session 1, test: session 2<br>(different days)",
-            "healthy", 0, 40, W, 175)
-d1 = vertex("Overnight EEG, 41 DoC recordings<br>(37 evaluable: clean C3 and C4)", "doc", 540, 40, W, 70)
-d2 = vertex("200 random clean 4-s segments<br>first 100 = train, last 100 = test<br>"
-            "random balanced 'left/right' labels", "doc", 540, 125, W, 90)
-edge(d1, d2)
-p1 = vertex("Same processing for every person:<br>250 Hz, 8-30 Hz band-pass, 0.5-2.5 s epochs,<br>"
-            "reject &gt; 150 µV; montage C3/C4 (primary)", "proc", 235, 240, 320, 90)
-p2 = vertex("Per-person detector, fitted on train only<br>CSP + shrinkage LDA", "proc", 235, 350, 320, 60)
-p3 = vertex("Test AUC vs 1000 label permutations:<br>'command-following detected' if p &lt; 0.05",
-            "proc", 235, 430, 320, 70)
-edge(h1, p1, "exitX=0.5;exitY=1;entryX=0;entryY=0.5;")
-edge(d2, p1, "exitX=0.5;exitY=1;entryX=1;entryY=0.5;")
-edge(p1, p2)
-edge(p2, p3)
-o1 = vertex("Healthy: detected = sensitivity", "out_h", 0, 520, W, 50)
-o2 = vertex("DoC: detected = FALSE ALARM<br>(primary safety endpoint)", "out_d", 540, 520, W, 50)
-edge(p3, o1, "exitX=0;exitY=0.5;entryX=0.5;entryY=0;")
-edge(p3, o2, "exitX=1;exitY=0.5;entryX=0.5;entryY=0;")
+vertex("False alarms (DoC EEG, no task)", "title", 670, 0, W, 30)
+h1 = vertex("<b>OpenBMI</b>: 54 participants; train: offline phase,<br>test: online phase (100 trials each)<br><br>"
+            "<b>BCI Competition IV-2a</b>: 9 participants;<br>train: day 1, test: day 2 (144 trials each)",
+            "healthy", 0, 40, W, 130)
+d1 = vertex("Overnight EEG, 37 evaluable DoC patients (26 UWS, 11 MCS); 200 random clean 4-s segments: "
+            "first 100 = train, last 100 = test; balanced 'left/right' pseudo-commands, random (primary) "
+            "or in blocks of 5, 10, 50 (post hoc)", "doc", 670, 40, W, 130)
+SW, G, Y = 235, 20, 215
+s1 = vertex("<b>1. Preprocessing</b> (label-blind)<br>resample to 250 Hz; 8-30 Hz zero-phase FIR (251 taps); "
+            "epoch 0.5-2.5 s; detrend; reject &gt; 150 µV; C3/C4", "proc", 0, Y, SW, 115)
+s2 = vertex("<b>2. Feature extraction</b><br>CSP fitted on training trials only (trace-normalised covariances; "
+            "1 filter per class) -&gt; log-variance", "proc", SW + G, Y, SW, 115)
+s3 = vertex("<b>3. Classification</b><br>shrinkage LDA (Ledoit-Wolf),<br>fitted on training trials only;<br>"
+            "AUC of test-trial scores", "proc", 2 * (SW + G), Y, SW, 115)
+s4 = vertex("<b>4. Statistical decision</b><br>AUC vs 1000 label permutations (trial-wise; block-wise for blocked "
+            "commands): detected if p &lt; 0.05", "proc", 3 * (SW + G), Y, SW, 115)
+edge(h1, s1, "exitX=0.5;exitY=1;entryX=0.5;entryY=0;")
+edge(d1, s1, "exitX=0.5;exitY=1;entryX=0.85;entryY=0;")
+edge(s1, s2)
+edge(s2, s3)
+edge(s3, s4)
+o1 = vertex("Healthy: detected = sensitivity", "out_h", 0, 375, W, 45)
+o2 = vertex("DoC: detected = false alarm (primary endpoint)", "out_d", 670, 375, W, 45)
+edge(s4, o1, "exitX=0.25;exitY=1;entryX=0.5;entryY=0;")
+edge(s4, o2, "exitX=0.5;exitY=1;entryX=0.5;entryY=0;")
 
 xml = ('<mxfile host="drawio"><diagram name="design"><mxGraphModel dx="800" dy="600" grid="0" gridSize="10" '
        'page="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>' + "".join(cells) +

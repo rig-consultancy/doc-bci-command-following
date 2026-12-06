@@ -58,6 +58,11 @@ MANUAL = {
   year = {2020}
 }"""}
 
+# Crossref gives the online-first year for these; IEEE style cites the journal-issue year
+# (checked against volume/issue: Neurocrit Care 40(1) 2024, Neurosci Bull 39(2) 2023,
+# Brain Topogr 23(2) 2010). Review 1, point 10a.
+YEAR_FIX = {"claassen2024gap": "2024", "he2023bci": "2023", "vidaurre2010": "2010"}
+
 HERE = Path(__file__).resolve().parent
 out, log = [], ["# Reference check", "", "Every entry below was downloaded from doi.org (publisher metadata) by build_bib.py.", "",
                 "| Key | DOI | Year | Title (first 80 chars) |", "|---|---|---|---|"]
@@ -77,6 +82,9 @@ for key, doi in REFS.items():
     bib = bib.replace("\u2013", "--")
     bib = re.sub(r"title\s*=\s*\{(.*?)\},", lambda m: "title={{" + m.group(1) + "}},", bib, count=1, flags=re.S)  # keep case
     bib = re.sub(r",\s*month\s*=\s*\w+", "", bib)  # IEEEtran lacks some month macros; the year is enough
+    bib = re.sub(r"\s+and\s*\}", "}", bib)  # Crossref drops group authors but leaves a trailing "and" (prints "a.")
+    if key in YEAR_FIX:
+        bib = re.sub(r"year\s*=\s*\{?\d{4}\}?", f"year={{{YEAR_FIX[key]}}}", bib)
     year = re.search(r"year\s*=\s*\{?(\d{4})", bib)
     log.append(f"| {key} | {doi} | {year.group(1) if year else '?'} | {(title.group(1) if title else '?')[:80]} |")
     out.append(bib)

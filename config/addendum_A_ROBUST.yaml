@@ -1,0 +1,29 @@
+# Addendum A-ROBUST to config/o4_protocol.yaml - robustness of the DoC false-alarm rate (step O4.B2).
+# POST HOC: written 2026-12-06 after all O4 and O4.B1 results were known, BEFORE this analysis was run.
+# FROZEN: SHA-256 in config/addendum_A_ROBUST.sha256; git tag O4-addendum-A-ROBUST-frozen.
+status: FROZEN
+drafted_utc: 2026-12-06
+authorization: user request 2026-12-06 ("perform all fix") after internal review 1 of the ESCI 2027 M2 paper (points 5c, 5d)
+step: O4.B2
+purpose: >
+  (a) The primary false-alarm rate (2/37) rests on ONE random pseudo-label assignment per recording. Repeat the analysis
+  with many independent label assignments to show how much the rate depends on that single draw.
+  (b) In O4.B1 the block-wise test used 1000 random block permutations, although the number of distinct balanced block
+  assignments is small (b = 10: C(10,5) = 252; b = 5: C(20,10) = 184,756). Replace it by exact enumeration.
+data: same as O4.06 / O4.B1 - 41 unique DoC recordings (D3), C3/C4, clean 30-s windows from Objective 2; 37 evaluable expected.
+part_a_repeated_labels:
+  onsets: identical to O4.06 (same per-recording seed: protocol seed + 500000 + patient number)
+  label_sets: K = 20 independent random balanced left/right assignments per phase, as in O4.06
+              (label rng seed = O4.06 seed + 3000000 + 1000 * k, k = 1..20); the O4.06 assignment itself is NOT one of them
+  detector_and_test: unchanged (CSP + shrinkage LDA on the training phase; 1000 trial-wise permutations of test labels, p < 0.05)
+  outputs: false alarms per label set (k/37); mean, median, min and max rate over the 20 sets; pooled rate over all
+           recording x label-set tests with Wilson 95 % CI (descriptive; tests within a recording are not independent);
+           number of recordings with a false alarm in more than 5 % of their label sets
+part_b_exact_blockwise:
+  labels_and_scores: identical to O4.B1 (same seeds; the observed AUC must equal outputs/o4_B1_block_design.csv)
+  test: exact one-sided block-wise permutation p = #{assignments with AUC >= observed} / #{all assignments}, over all
+        assignments of the observed number of "right" blocks to the test blocks (observed assignment included);
+        b = 5 and b = 10 only
+  outputs: false alarms (p < 0.05) per block size with Wilson 95 % CI; agreement with the O4.B1 Monte-Carlo result
+no_stop_rule: exploratory; results are reported whatever they are.
+reporting: labelled post hoc in every document and paper; deviation D5 in docs/deviations.md.

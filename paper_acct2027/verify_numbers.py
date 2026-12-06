@@ -98,14 +98,26 @@ def pv(prev, mont, col):
     return r1(100 * ppv.loc[(prev, mont), col]) + "\\%"
 
 
+sp = pd.read_csv(HERE / "tables" / "ppv_patient_sensitivity.csv")
+
+
+def spv(s, case, prev=0.15):
+    d = sp[(sp.sensitivity.round(3) == round(s, 3)) & (sp.false_alarm_case == case) & (sp.prevalence == prev)]
+    assert len(d) == 1, (s, case, prev)
+    return r1(100 * d.ppv.iloc[0])
+
+
 claims += [
     ("PPV C3/C4 15%", f"correct in {pv(0.15, 'C3/C4', 'ppv')} of cases (PPV)", True),
     ("NPV C3/C4 15%", f"negative result in {pv(0.15, 'C3/C4', 'npv')}", True),
     ("PPV 10/25%", f"the PPV was {pv(0.10, 'C3/C4', 'ppv')} and {pv(0.25, 'C3/C4', 'ppv')}", True),
-    ("worst-case f", f"worst-case false-alarm rate of {r1(100 * ppv.loc[(0.15, 'C3/C4, worst case'), 'false_alarm'])}\\%", True),
-    ("PPV worst 15%", f"the PPV at 15\\% fell to {pv(0.15, 'C3/C4, worst case', 'ppv')}", True),
+    ("upper-CI f", f"with a false-alarm rate of {r1(100 * ppv.loc[(0.15, 'C3/C4, upper CI'), 'false_alarm'])}\\%", True),
+    ("PPV upper CI 15%", f"the PPV at 15\\% fell to {pv(0.15, 'C3/C4, upper CI', 'ppv')}", True),
+    ("PPV upper CI s=20%", f"and to {spv(0.2, 'upper CI')}\\% with a patient sensitivity of 20\\%", True),
     ("PPV 6ch 15%", f"PPV of {pv(0.15, '6 ch', 'ppv')} at 15\\%", True),
-    ("abstract PPV", f"correct in {pv(0.15, 'C3/C4', 'ppv')} of cases, falling to {pv(0.15, 'C3/C4, worst case', 'ppv')}", True),
+    ("PPV s grid", "the PPV at 15\\% was " + ", ".join(f"{spv(s, 'measured')}\\%" for s in (0.2, 0.3, 0.4))
+     + f" and {spv(0.5, 'measured')}\\%", True),
+    ("abstract PPV range", f"correct in {spv(0.2, 'measured')}--{pv(0.15, 'C3/C4', 'ppv')[:-2]}\\% of cases", True),
 ]
 
 blk = pd.read_csv(HERE.parent / "outputs" / "o4_B1_block_design.csv")
@@ -118,17 +130,72 @@ def bcell(b, col):
     return k, n, f"{k} ({r1(100 * k / n)}\\%, {ci(k, n)})"
 
 
-for b, col in [(5, "p_trialwise"), (10, "p_trialwise"), (50, "p_trialwise"), (5, "p_blockwise"), (10, "p_blockwise")]:
-    claims.append((f"Table IV b={b} {col}", bcell(b, col)[2], True))
 k10, n10, _ = bcell(10, "p_trialwise")
 k50, n50, _ = bcell(50, "p_trialwise")
+k5, n5, _ = bcell(5, "p_trialwise")
 claims += [
+    ("block text b5", f"{k5} of {n5} for blocks of 5", True),
     ("block text b10", f"{k10} of {n10} for blocks of 10 ({r1(100 * k10 / n10)}\\%, {ci(k10, n10)}\\%)", True),
     ("block text b50", f"{k50} of {n50} for blocks of 50 ({r1(100 * k50 / n50)}\\%, {ci(k50, n50)}\\%)", True),
     ("abstract blocks", f"to {r1(100 * k10 / n10)}\\% (blocks of 10) and {r1(100 * k50 / n50)}\\% (blocks of 50)", True),
-    ("abstract blockwise max", f"kept them at 0--{r1(100 * bcell(10, 'p_blockwise')[0] / n10)}\\%", True),
-    ("n evaluable block", f"in task-free DoC EEG ({len(blk[blk.design == 'block10'])} recordings)", True),
 ]
+
+# O4.B2 (addendum A-ROBUST): repeated label sets and exact block-wise test
+import json  # noqa: E402
+
+b2s = json.loads((HERE.parent / "outputs" / "o4_B2_summary.json").read_text())
+rep = pd.read_csv(HERE.parent / "outputs" / "o4_B2_repeated_labels.csv")
+rep = rep[rep.evaluable.astype(str) == "True"]
+per_set = rep.assign(fa=rep.p < 0.05).groupby("label_set").fa.agg(["sum", "size"])
+kp, np_ = int(rep.p.lt(0.05).sum()), len(rep)
+assert (kp, np_) == (b2s["pooled"]["k"], b2s["pooled"]["n"]) and rep.patient.nunique() == 37 and len(per_set) == 20
+mx = int(per_set["sum"].max())
+per_rec = rep.assign(fa=rep.p < 0.05).groupby("patient").fa.sum()
+ex = pd.read_csv(HERE.parent / "outputs" / "o4_B2_exact_blockwise.csv")
+ex = ex[ex.evaluable.astype(str) == "True"]
+e5, e10 = (int((ex[ex.design == f"block{b}"].p_exact < 0.05).sum()) for b in (5, 10))
+claims += [
+    ("B2 pooled", f"{kp} of {np_} tests ({pct(kp, np_)}\\%, {ci(kp, np_)}\\%)", True),
+    ("B2 abstract", f"in {pct(kp, np_)}\\% of {np_} tests over 20 independent label sets", True),
+    ("B2 per-set", f"had a median of {int(per_set['sum'].median())} ({pct(int(per_set['sum'].median()), 37)}\\%) and ranged "
+                   f"from {int(per_set['sum'].min())} to {mx} ({pct(mx, 37)}\\%)", True),
+    ("B2 per-record max", f"more than {int(per_rec.max())} of the 20 assignments", True),
+    ("B2 discussion range", f"varied from 0\\% to {pct(mx, 37)}\\%", True),
+    ("B2 exact", f"kept false alarms at {e5} of 37 and {e10} of 37 ({pct(e10, 37)}\\%)", True),
+    ("B2 exact = MC", "same decisions as with 1000 random block permutations",
+     b2s["block5_exact"]["same_decisions_as_B1"] == 37 and b2s["block10_exact"]["same_decisions_as_B1"] == 37),
+    ("B2 n assignments", f"$\\binom{{10}}{{5}}={b2s['block10_exact']['n_assignments']}$", True),
+    ("abstract exact", f"kept them at 0--{pct(e10, 37)}\\%", True),
+]
+
+# robustness table (Table III) and data table (Table I)
+names = {"secondary detector (band power + LR)": "Band power + LR", "epoch 0.5-3.5 s": "Epoch 0.5--3.5 s",
+         "rejection 100 microvolt": "Rejection 100 $\\mu$V", "rejection 200 microvolt": "Rejection 200 $\\mu$V",
+         "100 pseudo-trials": "100 pseudo-trials", "400 pseudo-trials": "400 pseudo-trials",
+         "first half of the night only": "First night half", "second half of the night only": "Second night half"}
+hvi = hv.set_index("variant")
+for _, r in dv.iterrows():
+    k, n = int(r.n_false_alarms), int(r.n_evaluable)
+    row = f"{names[r.variant]} & {k} ({pct(k, n)}; {ci(k, n)}) & "
+    if r.variant in hvi.index:
+        h = int(hvi.loc[r.variant, "n_detected"])
+        row += f"{h} ({pct(h, 54)}; {ci(h, 54)})"
+    else:
+        row += "n/a"
+    claims.append((f"robust {r.variant}", row, True))
+kd, kh = int(det(doc).sum()), int(det(ob2).sum())
+claims.append(("robust primary", f"Primary (CSP + LDA) & {kd} ({pct(kd, 37)}; {ci(kd, 37)}) & "
+               f"{kh} ({pct(kh, 54)}; {ci(kh, 54)})", True))
+grp = pd.read_csv(F / "o4_01_primary_set.csv").set_index("patient").group
+g = grp.loc[doc.patient].value_counts()
+claims.append(("DoC diagnoses", f"37 evaluable recordings from 37 different patients ({g['VS_UWS']} UWS, {g['MCS']} MCS)",
+               doc.patient.is_unique))
+ep = (ob2.n_train.min(), ob2.n_train.max(), ob2.n_test.min(), ob2.n_test.max(), ob2.n_train.mean(), ob2.n_test.mean())
+claims.append(("epochs OpenBMI", f"OpenBMI kept {ep[0]}--{ep[1]} training and {ep[2]}--{ep[3]} test epochs per person "
+               f"(mean {ep[4]:.1f} and {ep[5]:.1f})", True))
+claims.append(("epochs IV-2a", "BCI IV-2a kept all 144", bool((b2.n_train == 144).all() and (b2.n_test == 144).all())))
+claims.append(("epochs DoC", f"DoC recordings kept {int(min(doc.n_train.min(), doc.n_test.min()))}--"
+               f"{int(max(doc.n_train.max(), doc.n_test.max()))} per phase", True))
 
 fails = 0
 for name, text, ok in claims:

@@ -27,11 +27,21 @@ for i, (_lab, name, c) in enumerate(SETS):
     d = pd.read_csv(F / name)
     d = d[d.evaluable.astype(str) == "True"]
     pos = d.p < 0.05
+    ax.boxplot(d.auc, positions=[i], widths=0.5, showfliers=False, whis=(0, 100), zorder=1,
+               medianprops=dict(color="black", lw=1.2), boxprops=dict(color="#b0b0b0"),
+               whiskerprops=dict(color="#b0b0b0"), capprops=dict(color="#b0b0b0"))
     x = i + rng.uniform(-0.18, 0.18, len(d))
     ax.scatter(x[~pos], d.auc[~pos], s=10, facecolors="none", edgecolors=c, lw=0.7)
     ax.scatter(x[pos], d.auc[pos], s=10, color=c)
-    ax.text(i, 1.02, f"{pos.sum()}/{len(d)}", ha="center", va="bottom", fontsize=8)
+    ax.text(i, 1.02, f"detected {pos.sum()}/{len(d)}", ha="center", va="bottom", fontsize=8)
 ax.axhline(0.5, color=GREY, ls="--", lw=0.8)
+from matplotlib.lines import Line2D  # noqa: E402
+
+leg = [Line2D([], [], marker="o", ls="", color="black", ms=4, label="detected (p < 0.05)"),
+       Line2D([], [], marker="o", ls="", mfc="none", mec="black", ms=4, label="not detected"),
+       Line2D([], [], color="black", lw=1.2, label="median (box: IQR, whiskers: range)"),
+       Line2D([], [], color=GREY, ls="--", lw=0.8, label="chance (AUC 0.5)")]
+ax.legend(handles=leg, fontsize=7, frameon=False, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.2))
 ax.set_xticks(range(len(SETS)), [s[0] for s in SETS], fontsize=8)
 ax.set_ylabel("Test AUC per person", fontsize=9)
 ax.set_ylim(0.2, 1.1)
