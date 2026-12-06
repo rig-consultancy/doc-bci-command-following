@@ -1,5 +1,6 @@
 """Figure 4 (POST HOC): false-alarm rate in task-free DoC EEG for random and blocked pseudo-commands, trial-wise vs
 block-wise permutation (O4.B1, exact block-wise p from O4.B2) and the random design over 20 label sets (O4.B2).
+The 20-set bar uses the patient-cluster bootstrap CI (posthoc_cluster_ci.py); the others use Wilson CIs.
 Run: ../.venv/bin/python make_fig4.py -> figures/fig4_false_alarms.pdf/.png
 """
 import json
@@ -16,6 +17,9 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "outputs"
 b1 = json.loads((OUT / "o4_B1_summary.json").read_text())
 b2 = json.loads((OUT / "o4_B2_summary.json").read_text())
+import pandas as pd  # noqa: E402
+
+cl = pd.read_csv(HERE / "tables" / "b2_cluster_ci.csv").iloc[0]  # 20 label sets: CI resamples whole recordings
 
 
 def wilson(k, n):
@@ -39,7 +43,7 @@ for xs, data, c, lab in ((x - 0.18, trial, "#c00000", "trial-wise permutation"),
         if kn is None:
             continue
         k, n = kn
-        lo, hi = wilson(k, n)
+        lo, hi = (cl.cluster_boot_lo, cl.cluster_boot_hi) if n == cl.tests else wilson(k, n)
         r = k / n
         ax.bar(xi, 100 * r, 0.34, color=c, label=lab if first else None)
         ax.errorbar(xi, 100 * r, yerr=[[100 * (r - lo)], [100 * (hi - r)]], color="black", lw=0.8, capsize=2)

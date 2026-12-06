@@ -146,6 +146,8 @@ import json  # noqa: E402
 b2s = json.loads((HERE.parent / "outputs" / "o4_B2_summary.json").read_text())
 rep = pd.read_csv(HERE.parent / "outputs" / "o4_B2_repeated_labels.csv")
 rep = rep[rep.evaluable.astype(str) == "True"]
+clb = pd.read_csv(HERE / "tables" / "b2_cluster_ci.csv").iloc[0]
+assert int(clb.tests) == len(rep) and int(clb.false_alarms) == int(rep.p.lt(0.05).sum())
 per_set = rep.assign(fa=rep.p < 0.05).groupby("label_set").fa.agg(["sum", "size"])
 kp, np_ = int(rep.p.lt(0.05).sum()), len(rep)
 assert (kp, np_) == (b2s["pooled"]["k"], b2s["pooled"]["n"]) and rep.patient.nunique() == 37 and len(per_set) == 20
@@ -155,8 +157,9 @@ ex = pd.read_csv(HERE.parent / "outputs" / "o4_B2_exact_blockwise.csv")
 ex = ex[ex.evaluable.astype(str) == "True"]
 e5, e10 = (int((ex[ex.design == f"block{b}"].p_exact < 0.05).sum()) for b in (5, 10))
 claims += [
-    ("B2 pooled", f"{kp} of {np_} tests ({pct(kp, np_)}\\%, {ci(kp, np_)}\\%)", True),
-    ("B2 abstract", f"in {pct(kp, np_)}\\% of {np_} tests over 20 independent label sets", True),
+    ("B2 pooled", f"{kp} of {np_} tests ({pct(kp, np_)}\\%, {ci(kp, np_)}\\%, conditional on the 37 recordings; "
+                  f"{r1(100 * clb.cluster_boot_lo)}--{r1(100 * clb.cluster_boot_hi)}\\% with recordings resampled)", True),
+    ("B2 abstract", f"in a post hoc repetition, in {pct(kp, np_)}\\% of {np_} tests over 20 further label sets", True),
     ("B2 per-set", f"had a median of {int(per_set['sum'].median())} ({pct(int(per_set['sum'].median()), 37)}\\%) and ranged "
                    f"from {int(per_set['sum'].min())} to {mx} ({pct(mx, 37)}\\%)", True),
     ("B2 per-record max", f"more than {int(per_rec.max())} of the 20 assignments", True),
@@ -196,6 +199,29 @@ claims.append(("epochs OpenBMI", f"OpenBMI kept {ep[0]}--{ep[1]} training and {e
 claims.append(("epochs IV-2a", "BCI IV-2a kept all 144", bool((b2.n_train == 144).all() and (b2.n_test == 144).all())))
 claims.append(("epochs DoC", f"DoC recordings kept {int(min(doc.n_train.min(), doc.n_test.min()))}--"
                f"{int(max(doc.n_train.max(), doc.n_test.max()))} per phase", True))
+
+# published cohort (cohort_check.py)
+nk = pd.read_csv(HERE / "tables" / "nekrasova2020_table1.csv")
+claims.append(("published cohort", f"analyzed {len(nk)} patients ({int((nk.sex == 'f').sum())} female; aged "
+               f"{nk.age.min()}--{nk.age.max()} years, mean {nk.age.mean():.1f}; traumatic "
+               f"{int((nk.aetiology == 'TBI').sum())}, anoxic {int((nk.aetiology == 'ABI').sum())}, vascular "
+               f"{int((nk.aetiology == 'VL').sum())}, inflammatory {int((nk.aetiology == 'ID').sum())}; median "
+               f"{nk.months_since_injury.median():.1f} months after injury)", True))
+import re  # noqa: E402
+
+sys.path.insert(0, str(HERE.parent))
+from src.o4 import common  # noqa: E402
+
+files = {int(re.search(r"(\d+)", f.name).group(1)): f.name.rsplit("_", 1)[-1][:-4] for f in common.doc_edfs()}
+paper_dx = dict(zip(nk.case, nk.state, strict=True))
+agree, both = sum(paper_dx[i] == s for i, s in files.items() if i in paper_dx), sum(i in paper_dx for i in files)
+claims.append(("diagnosis agreement", f"the diagnosis agrees for {agree} of {both}", True))
+
+nfiles = len(common.doc_edfs()) + 1  # + the excluded byte-identical duplicate (D3)
+claims.append(("files obtained", f"we obtained {nfiles} files, two of which were byte-identical", nfiles == 42))
+xs_cum = pd.read_csv(F / "o4_08_cumulative.csv")
+claims.append(("cumulative training", "Training on session 1 plus the session-2 offline phase detected "
+               f"{int((xs_cum.p < 0.05).sum())} of {len(xs_cum)}", True))
 
 fails = 0
 for name, text, ok in claims:
