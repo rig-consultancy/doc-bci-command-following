@@ -56,6 +56,16 @@ This note gives the settings of the code (`src/o4/mi.py`, `step05`–`step08`, `
   - The session-2 online test trials are never used for training.
 - **BCI IV-2a:** train on day 1, test on day 2.
 - **DoC:** 200 non-overlapping 4-s segments, time-sorted. The first 100 are training and the last 100 are test, so every training segment is earlier in the night than every test segment.
+- **Filter boundaries:**
+  - OpenBMI phases and BCI IV-2a runs are separate recordings, each filtered on its own, so no filter context crosses from training to test.
+  - In DoC EEG the whole night is filtered once, before segments are cut and before any (pseudo-)label exists.
+  - The 251-tap filter applied forward and backward reaches ±1 s. Epochs are 0.5–2.5 s inside 4-s segments, so the filter supports of epochs from adjacent segments only touch. They can share at most the short reach of the resampling filter (< 0.1 s) of unlabeled signal.
+  - At the train–test boundary the last training and first test segments are adjacent in 4 of 37 recordings (`paper_acct2027/posthoc_boundary.py`).
+
+## Rejected epochs
+- Epochs above 150 µV peak-to-peak are removed from training and test sets before fitting and testing.
+- In the blocked designs a block keeps its label with fewer trials. The exact block-wise test enumerates assignments of the observed number of "right" blocks using the actual block sizes, so balance is kept at block level; trial counts per class can differ by the rejected epochs.
+- In the DoC data 6 epochs were rejected in total, at most 2 per recording.
 
 ## Cohort check
 `paper_acct2027/cohort_check.py` compares the published DoC cohort (Nekrasova et al. 2020, Table 1, PMC8041117) with the file names. That table is under CC BY-NC-ND and is **not redistributed** here. Transcribe it from PMC into `paper_acct2027/tables/nekrasova2020_table1.csv` with the columns `case, age, sex, aetiology, months_since_injury, state, outcome`.

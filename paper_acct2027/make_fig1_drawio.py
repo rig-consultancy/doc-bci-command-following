@@ -56,8 +56,8 @@ s2 = vertex("<b>2. Feature extraction</b><br>CSP fitted on training trials only 
             "1 filter per class) -&gt; log-variance", "proc", SW + G, Y, SW, 115)
 s3 = vertex("<b>3. Classification</b><br>shrinkage LDA (Ledoit-Wolf),<br>fitted on training trials only;<br>"
             "AUC of test-trial scores", "proc", 2 * (SW + G), Y, SW, 115)
-s4 = vertex("<b>4. Statistical decision</b><br>AUC vs 1000 label permutations (trial-wise; block-wise for blocked "
-            "commands): detected if p &lt; 0.05", "proc", 3 * (SW + G), Y, SW, 115)
+s4 = vertex("<b>4. Statistical decision</b><br>trial-wise: AUC vs 1000 sampled label permutations; blocked commands "
+            "(post hoc): exact block-wise test over all block assignments; detected if p &lt; 0.05", "proc", 3 * (SW + G), Y, SW, 115)
 edge(h1, s1, "exitX=0.5;exitY=1;entryX=0.5;entryY=0;")
 edge(d1, s1, "exitX=0.5;exitY=1;entryX=0.85;entryY=0;")
 edge(s1, s2)

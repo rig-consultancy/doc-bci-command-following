@@ -114,7 +114,6 @@ claims += [
     ("upper-CI f", f"with a false-alarm rate of {r1(100 * ppv.loc[(0.15, 'C3/C4, upper CI'), 'false_alarm'])}\\%", True),
     ("PPV upper CI 15%", f"the PPV at 15\\% fell to {pv(0.15, 'C3/C4, upper CI', 'ppv')}", True),
     ("PPV upper CI s=20%", f"and to {spv(0.2, 'upper CI')}\\% with a patient sensitivity of 20\\%", True),
-    ("PPV 6ch 15%", f"PPV of {pv(0.15, '6 ch', 'ppv')} at 15\\%", True),
     ("PPV s grid", "the PPV at 15\\% was " + ", ".join(f"{spv(s, 'measured')}\\%" for s in (0.2, 0.3, 0.4))
      + f" and {spv(0.5, 'measured')}\\%", True),
     ("abstract PPV range", f"correct in {spv(0.2, 'measured')}--{pv(0.15, 'C3/C4', 'ppv')[:-2]}\\% of cases", True),
@@ -191,7 +190,7 @@ claims.append(("robust primary", f"Primary (CSP + LDA) & {kd} ({pct(kd, 37)}; {c
                f"{kh} ({pct(kh, 54)}; {ci(kh, 54)})", True))
 grp = pd.read_csv(F / "o4_01_primary_set.csv").set_index("patient").group
 g = grp.loc[doc.patient].value_counts()
-claims.append(("DoC diagnoses", f"37 evaluable recordings from 37 different patients ({g['VS_UWS']} UWS, {g['MCS']} MCS)",
+claims.append(("DoC diagnoses", f"37 evaluable recordings with distinct patient numbers ({g['VS_UWS']} UWS, {g['MCS']} MCS)",
                doc.patient.is_unique))
 ep = (ob2.n_train.min(), ob2.n_train.max(), ob2.n_test.min(), ob2.n_test.max(), ob2.n_train.mean(), ob2.n_test.mean())
 claims.append(("epochs OpenBMI", f"OpenBMI kept {ep[0]}--{ep[1]} training and {ep[2]}--{ep[3]} test epochs per person "
@@ -222,6 +221,15 @@ claims.append(("files obtained", f"we obtained {nfiles} files, two of which were
 xs_cum = pd.read_csv(F / "o4_08_cumulative.csv")
 claims.append(("cumulative training", "Training on session 1 plus the session-2 offline phase detected "
                f"{int((xs_cum.p < 0.05).sum())} of {len(xs_cum)}", True))
+
+bd = pd.read_csv(HERE / "tables" / "train_test_boundary.csv")
+nadj = int((bd.gap_s < 1e-6).sum())
+claims.append(("boundary adjacent", f"at the train--test boundary in {nadj} of {len(bd)} recordings", True))
+b1all = pd.read_csv(HERE.parent / "outputs" / "o4_B1_block_design.csv")
+b1e = b1all[(b1all.evaluable.astype(str) == "True") & (b1all.design == "block10")]
+nrej, mrej = int(b1e.rejected.sum()), int(b1e.rejected.max())
+claims.append(("rejected epochs", f"({nrej} epochs were rejected in total, at most {mrej} per "
+               "recording)", True))
 
 fails = 0
 for name, text, ok in claims:
