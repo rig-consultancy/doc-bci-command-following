@@ -3,7 +3,7 @@
 Recomputes the O4.06 segment onsets (same seeds) and reports, per evaluable recording, the gap between the end of the
 last training segment and the start of the first test segment. Epochs are 0.5-2.5 s inside 4-s segments; the 251-tap
 filter applied forward and backward reaches 1 s, so epochs of adjacent segments share at most the resampling filter's
-short reach (< 0.1 s). Run: OMP_NUM_THREADS=1 ../.venv/bin/python posthoc_boundary.py -> tables/train_test_boundary.csv
+reach (about 0.08 s per side; measured by posthoc_filter_support.py). Run: OMP_NUM_THREADS=1 ../.venv/bin/python posthoc_boundary.py -> tables/train_test_boundary.csv
 """
 
 import sys

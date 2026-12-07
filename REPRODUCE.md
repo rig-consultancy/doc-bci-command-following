@@ -20,6 +20,8 @@
 | Supplement Table S1 (robustness) | `step11_robustness` | `o4_11_*` |
 | Supplement S1 boundary, S5 timing | `paper_acct2027/posthoc_boundary.py`, `posthoc_timing.py` (no EEG needed, only the window table) | `tables/train_test_boundary.csv`, `pseudo_trial_timing*.csv` |
 | Supplement S3, Fig. S1 (predictive values) | `paper_acct2027/posthoc_ppv.py` | `tables/ppv_*.csv`, `figures/fig3_ppv.*` |
+| Supplement S1 filter support (impulse check) | `paper_acct2027/posthoc_filter_support.py` (no data needed) | `tables/filter_support.csv` |
+| Supplement S4, Table S3 recomputed from the raw files; signal-copy check | `paper_acct2027/posthoc_reconciliation.py` | `tables/reconciliation.csv` |
 | Supplement S4 (cohort) | `paper_acct2027/cohort_check.py` (needs the published table, see REPRODUCIBILITY.md) | — |
 | References | `paper_acct2027/build_bib.py` (downloads from doi.org) | `references.bib` |
 | **Every number in the paper and supplement** | `paper_acct2027/verify_numbers.py` | prints PASS/FAIL per claim |

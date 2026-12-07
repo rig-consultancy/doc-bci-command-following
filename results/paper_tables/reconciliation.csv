@@ -1,0 +1,10 @@
+check,result
+EDF files obtained,42
+byte-identical pairs,P40=P42
+unique recordings,41
+unique patient numbers among unique recordings,41
+recordings with identical C3/C4 sample data (other than the byte duplicate),0
+max |r| of the first 10 min of C3 between two recordings,"0.080 (P1, P32)"
+UWS / MCS among unique recordings,29 / 12
+evaluable recordings,37
+UWS / MCS among evaluable recordings,26 / 11

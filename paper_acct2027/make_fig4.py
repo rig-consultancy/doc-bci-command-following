@@ -9,6 +9,8 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+matplotlib.rcParams["pdf.fonttype"] = 42  # TrueType, not Type 3 (IEEE PDF eXpress)
+matplotlib.rcParams["ps.fonttype"] = 42
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import norm
@@ -34,7 +36,7 @@ trial = [(b1["random_trialwise"]["n_false_alarms"], 37), (b2["pooled"]["k"], b2[
          (b1["block50_trialwise"]["n_false_alarms"], 37)]
 block = [None, None, (b2["block5_exact"]["k"], 37), (b2["block10_exact"]["k"], 37), None]
 
-fig, ax = plt.subplots(figsize=(2.9, 2.3), dpi=300)
+fig, ax = plt.subplots(figsize=(3.4, 1.95), dpi=300)
 x = np.arange(len(groups))
 for xs, data, c, lab in ((x - 0.18, trial, "#c00000", "trial-wise permutation"),
                          (x + 0.18, block, "#1f4e79", "block-wise permutation (exact)")):

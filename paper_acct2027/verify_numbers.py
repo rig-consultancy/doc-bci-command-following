@@ -6,6 +6,7 @@ Run: ../.venv/bin/python verify_numbers.py   -> exits 1 if any claim fails.
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from scipy.stats import binomtest, norm
 
@@ -287,6 +288,29 @@ n_uws = sum(v == "VS" for v in files.values())
 claims.append(("reconciliation unique", f"{len(files)} ({n_uws} UWS, {len(files) - n_uws} MCS)", len(doc_all) == len(files)))
 claims.append(("reconciliation excluded dx", "(P35; MCS)", files[35].startswith("MCS")
                and all(files[i] == "VS" for i in (26, 27, 33))))
+
+# ---- internal review 5 (draft v11) ----
+fsup = pd.read_csv(HERE / "tables" / "filter_support.csv").set_index("item").value
+f_theo = float(fsup["theoretical reach DoC (s)"])
+f_meas = float(fsup["reach DoC 128 Hz, tol 1e-12 (s)"])
+f_shared = float(fsup["max shared raw EEG between boundary epochs 2.0 s apart (s)"])
+f_var = float(fsup["variance share of test epoch from shared raw EEG"])
+claims += [
+    ("filter reach theory", f"extends this to $\\pm${f_theo:.2f}~s in DoC EEG (measured $\\pm${f_meas:.2f}~s", True),
+    ("filter shared raw", f"at most {f_shared:.2f}~s of common raw EEG", True),
+    ("filter variance share", f"contributes $1\\times10^{{{int(np.floor(np.log10(f_var)))}}}$", f_var < 2e-13),
+]
+rc = pd.read_csv(HERE / "tables" / "reconciliation.csv").set_index("check").result
+claims += [
+    ("recon recomputed", "confirmed every count in Table~\\ref{tab:recon}",
+     rc["EDF files obtained"] == "42" and rc["byte-identical pairs"] == "P40=P42" and rc["unique recordings"] == "41"
+     and rc["UWS / MCS among unique recordings"] == "29 / 12" and rc["evaluable recordings"] == "37"
+     and rc["UWS / MCS among evaluable recordings"] == "26 / 11"
+     and rc["unique patient numbers among unique recordings"] == "41"),
+    ("recon no signal copies", "no two recordings had identical C3/C4 sample data",
+     rc["recordings with identical C3/C4 sample data (other than the byte duplicate)"] == "0"),
+    ("recon max r", f"was {rc['max |r| of the first 10 min of C3 between two recordings'].split()[0][:4]} (at zero lag)", True),
+]
 
 fails = 0
 for name, text, ok in claims:

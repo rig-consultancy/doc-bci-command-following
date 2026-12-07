@@ -17,4 +17,4 @@ Anonymized results from the authors' run, so that the paper's tables can be chec
 | `o4_06_healthy_shuffled.csv` | OpenBMI with shuffled labels | Table II |
 | `o4_08_cross_session.csv`, `o4_08_cumulative.csv` | Transfer across days | Results B |
 | `o4_11_m2_healthy_variants.csv` | Robustness variants, OpenBMI (summary) | Supplement Table S1 |
-| `paper_tables/*.csv` | Post hoc tables: decision rules, cluster CI, train–test boundary, pseudo-trial timing, predictive values | Table III; Supplement S1, S3, S5 |
+| `paper_tables/*.csv` | Post hoc tables: decision rules, cluster CI, train–test boundary, pseudo-trial timing, filter support, dataset reconciliation, predictive values | Table III; Supplement S1, S3, S5 |

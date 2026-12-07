@@ -82,6 +82,7 @@ for key, doi in REFS.items():
     bib = re.sub(r",\s*url\s*=\s*\{[^}]*\}", "", bib)  # DOI is enough; long URLs break IEEE columns
     title = re.search(r"title\s*=\s*\{(.*?)\},", bib, re.S)
     bib = bib.replace("\u2013", "--")
+    bib = bib.replace("\u201c", "`").replace("\u201d", "'")  # nested title: single quotes (IEEE); not in Times T1
     bib = re.sub(r"title\s*=\s*\{(.*?)\},", lambda m: "title={{" + m.group(1) + "}},", bib, count=1, flags=re.S)  # keep case
     bib = re.sub(r",\s*month\s*=\s*\w+", "", bib)  # IEEEtran lacks some month macros; the year is enough
     bib = re.sub(r"\s+and\s*\}", "}", bib)  # Crossref drops group authors but leaves a trailing "and" (prints "a.")
