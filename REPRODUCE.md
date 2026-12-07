@@ -26,7 +26,9 @@
 | References | `paper_acct2027/build_bib.py` (downloads from doi.org) | `references.bib` |
 | **Every number in the paper and supplement** | `paper_acct2027/verify_numbers.py` | prints PASS/FAIL per claim |
 
-`verify_numbers.py` reads the outputs in `outputs/` and the tables in `paper_acct2027/tables/`. To check the numbers without re-running the pipeline, copy the files in `results/` to `outputs/final/` (step outputs `o4_0*`, `o4_11*`) or to `outputs/` (`o4_B*`), and the files in `results/paper_tables/` to `paper_acct2027/tables/`.
+The paper scripts write to `paper_acct2027/tables/` and `paper_acct2027/figures/`. Both folders ship with the authors' derived tables, which are also in `results/paper_tables/`. `verify_numbers.py` reads the outputs in `outputs/` and the tables in `paper_acct2027/tables/`. To check the numbers without re-running the pipeline, copy the files in `results/` to `outputs/final/` (step outputs `o4_0*`, `o4_11*`) or to `outputs/` (`o4_B*`).
+
+Running from the public files (copy `results/` into `outputs/` as described above) reproduces the cluster CI, predictive-value and filter-support tables byte-for-byte; this was tested on a fresh download (2026-12-07). `posthoc_decision_rules.py` also needs the BCI IV-2a per-participant results (on request).
 
 Two checks cannot pass from the public files alone:
 - The BCI IV-2a checks need the per-participant results, which are not public.

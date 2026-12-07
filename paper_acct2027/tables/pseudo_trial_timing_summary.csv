@@ -1,0 +1,16 @@
+,min,50%,max
+recording_h,4.0011,6.0003,6.0061
+windows_end_h,4.0,5.9917,6.0
+first_frac,0.0014,0.0033,0.0761
+last_frac,0.9649,0.9943,0.9983
+span_h,3.8,5.9311,5.975
+gap_median_s,39.0,69.0,82.0
+gap_min_s,0.0,0.0,0.0
+gap_max_s,310.0,576.0,3900.0
+frac_gaps_zero,0.0101,0.0354,0.0707
+boundary_gap_s,0.0,70.0,490.0
+boundary_epoch_sep_s,2.0,72.0,492.0
+boundary_within_filter,0.0,0.0,0.0
+block5_median_min,3.8667,6.6667,7.7333
+block10_median_min,8.5,15.1833,17.5167
+block50_median_min,57.65,86.8333,92.8667

@@ -42,7 +42,7 @@ MANUAL = {
 "laureys2010uws": """@article{laureys2010uws,
   author = {Laureys, Steven and Celesia, Gastone G. and Cohadon, Francois and Lavrijsen, Jan and Le{\\'o}n-Carri{\\'o}n, Jos{\\'e} and Sannita, Walter G. and Sazbon, Leon and Schmutzhard, Erich and von Wild, Klaus R. and Zeman, Adam and Dolce, Giuliano},
   title = {{Unresponsive wakefulness syndrome: a new name for the vegetative state or apallic syndrome}},
-  journal = {BMC Medicine}, volume = {8}, pages = {68}, year = {2010}, doi = {10.1186/1741-7015-8-68}
+  journal = {BMC Medicine}, volume = {8}, note = {Art. no. 68}, year = {2010}, doi = {10.1186/1741-7015-8-68}
 }""",
 "coyle2015": """@article{coyle2015,
   author = {Coyle, Damien and Stow, Jacqueline and McCreadie, Karl and McElligott, Jacinta and Carroll, {\\'A}ine},
@@ -51,7 +51,7 @@ MANUAL = {
   year = {2015}, doi = {10.1016/j.apmr.2014.08.024}
 }""",
 "nekrasova2020data": """@misc{nekrasova2020data,
-  author = {Nekrasova, Julia and Kanarskii, Mikhail and Yankevich, Dmitry and Borisov, Ilya and Pradhan, Pranil},
+  author = {Nekrasova, Julia and Kanarskii, Mikhail and Yankevich, Dmitriy and Borisov, Ilya and Pradhan, Pranil},
   title = {{Polysomnographic records of patients with disorders of consciousness}},
   howpublished = {Mendeley Data, V1},
   doi = {10.17632/6wx4n25h4v.1},

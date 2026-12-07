@@ -1,0 +1,7 @@
+item,value
+"reach DoC 128 Hz, tol 1e-6 (s)",0.9720000000000013
+"reach DoC 128 Hz, tol 1e-12 (s)",1.0680000000000014
+"reach OpenBMI 1000 Hz, tol 1e-12 (s)",0.9920000000000009
+theoretical reach DoC (s),1.078125
+max shared raw EEG between boundary epochs 2.0 s apart (s),0.15625
+variance share of test epoch from shared raw EEG,1.1705671291343196e-13
