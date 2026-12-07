@@ -28,13 +28,13 @@ def wilson(k, n):
     return max(c - h, 0), c + h
 
 
-groups = ["Random,\n1 set", "Random,\n20 sets", "Blocks\nof 5", "Blocks\nof 10", "Blocks\nof 50"]
+groups = ["Random\n1 set", "Random\n20 sets", "Blocks\nof 5", "Blocks\nof 10", "Blocks\nof 50"]
 trial = [(b1["random_trialwise"]["n_false_alarms"], 37), (b2["pooled"]["k"], b2["pooled"]["n"]),
          (b1["block5_trialwise"]["n_false_alarms"], 37), (b1["block10_trialwise"]["n_false_alarms"], 37),
          (b1["block50_trialwise"]["n_false_alarms"], 37)]
 block = [None, None, (b2["block5_exact"]["k"], 37), (b2["block10_exact"]["k"], 37), None]
 
-fig, ax = plt.subplots(figsize=(3.5, 2.5), dpi=300)
+fig, ax = plt.subplots(figsize=(2.9, 2.3), dpi=300)
 x = np.arange(len(groups))
 for xs, data, c, lab in ((x - 0.18, trial, "#c00000", "trial-wise permutation"),
                          (x + 0.18, block, "#1f4e79", "block-wise permutation (exact)")):
@@ -48,18 +48,19 @@ for xs, data, c, lab in ((x - 0.18, trial, "#c00000", "trial-wise permutation"),
         ax.bar(xi, 100 * r, 0.34, color=c, label=lab if first else None)
         ax.errorbar(xi, 100 * r, yerr=[[100 * (r - lo)], [100 * (hi - r)]], color="black", lw=0.8, capsize=2)
         if k == 0:
-            ax.text(xi, 0.6, "0", ha="center", fontsize=6.5, color=c)
+            ax.text(xi, 0.6, "0", ha="center", fontsize=7, color=c)
         first = False
-ax.text(4 + 0.18, 1.0, "n/a", ha="center", fontsize=6.5)
+ax.text(4 + 0.18, 1.0, "n/a", ha="center", fontsize=7)
 ax.axhline(5, color="#7f7f7f", ls="--", lw=0.8)
 ax.axhline(10, color="#7f7f7f", ls=":", lw=0.8)
-ax.text(4.55, 5.5, "5%", fontsize=6.5, color="#7f7f7f", ha="right")
-ax.text(4.55, 10.5, "10%", fontsize=6.5, color="#7f7f7f", ha="right")
-ax.set_xticks(x, groups, fontsize=6.5)
-ax.set_ylabel("False alarms (%), 95% CI", fontsize=8)
+ax.text(4.62, 5, "5%", fontsize=7, color="#7f7f7f", ha="left", va="center", clip_on=False)
+ax.text(4.62, 10, "10%", fontsize=7, color="#7f7f7f", ha="left", va="center", clip_on=False)
+ax.set_xticks(x, groups, fontsize=7)
+ax.set_ylabel("False alarms (%), 95% CI", fontsize=7.5)
 ax.set_ylim(0, 45)
+ax.set_xlim(-0.55, 4.55)
 ax.tick_params(axis="y", labelsize=7)
-ax.legend(fontsize=6.5, frameon=False, loc="upper left")
+ax.legend(fontsize=7, frameon=False, loc="upper left")
 ax.spines[["top", "right"]].set_visible(False)
 fig.tight_layout()
 for ext in ("pdf", "png"):

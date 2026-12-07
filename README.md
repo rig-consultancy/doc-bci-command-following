@@ -11,8 +11,8 @@ montage and decision-rule comparisons, predictive values, and the blocked-comman
 - DoC polysomnography (Nekrasova et al., Mendeley Data 2020, doi:10.17632/6wx4n25h4v.1)
 
 Layout: `config/` frozen protocol and addenda (SHA-256 files; absolute input paths are those of the authors' machine
-and are part of the frozen, hashed protocol), `src/o4/` steps O4.01-O4.12 and O4.B1, `tests/` unit tests,
-`scripts/` figures and checks, `REPRODUCIBILITY.md` filter, reference, permutation and seed details, `paper_acct2027/` paper-specific scripts (post hoc analyses, figures, number checks) and the paper's **Supplementary Material** (`paper_acct2027/supplement.pdf`: extended methods, robustness table, predictive values, DoC cohort notes).
+and are part of the frozen, hashed protocol), `src/o4/` steps O4.01-O4.12, O4.B1 and O4.B2, `tests/` unit tests,
+`scripts/` figures and checks, `REPRODUCIBILITY.md` filter, reference, permutation and seed details, `REPRODUCE.md` how to reproduce every table and figure, `results/` anonymized per-recording results (DoC, OpenBMI), `docs/deviations.md` protocol deviations log, `paper_acct2027/` paper-specific scripts (post hoc analyses, figures, number checks) and the paper's **Supplementary Material** (`paper_acct2027/supplement.pdf`: extended methods, robustness table, predictive values, DoC cohort notes).
 
 Environment: Python 3.12; exact versions in `requirements-lock.txt`. Run a step with
 `OMP_NUM_THREADS=1 PYTHONPATH=. python -m src.o4.step06_false_alarms`. Tests: `PYTHONPATH=. pytest -q`.

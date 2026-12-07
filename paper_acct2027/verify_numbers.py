@@ -61,7 +61,8 @@ for name, d in [("OpenBMI C3/C4", ob2), ("OpenBMI 6 ch", ob6), ("OpenBMI 20 ch",
     k, n = int(det(d).sum()), len(d)
     claims.append((name, f"{k}/{n} ({pct(k, n)}, {ci(k, n)})", True))
     claims.append((name + " mean acc", f"{100 * d['accuracy'].mean():.1f}\\%", True))
-claims.append(("IV-2a 22 ch", f"{int(det(b22).sum())}/{len(b22)} (100)", True))
+k22 = int(det(b22).sum())
+claims.append(("IV-2a 22 ch", f"{k22}/{len(b22)} (100, {ci(k22, len(b22)).replace('100.0', '100')})", k22 == len(b22)))
 claims.append(("IV-2a 22 ch acc", f"{100 * b22['accuracy'].mean():.1f}\\%", True))
 for name, d in [("DoC C3/C4", doc), ("DoC 6 ch", doc6), ("shuffled", shuf)]:
     k, n = int(det(d).sum()), len(d)
@@ -168,7 +169,8 @@ claims += [
                    f"from {int(per_set['sum'].min())} to {mx} ({pct(mx, 37)}\\%)", True),
     ("B2 per-record max", f"more than {int(per_rec.max())} of the 20 assignments", True),
     ("B2 discussion range", f"varied from 0\\% to {pct(mx, 37)}\\%", True),
-    ("B2 exact", f"kept false alarms at {e5} of 37 and {e10} of 37 ({pct(e10, 37)}\\%)", True),
+    ("B2 exact", f"kept false alarms at {e5} of 37 ({pct(e5, 37)[:-2]}\\%, 0--{ci(e5, 37).split('--')[1]}\\%) and {e10} of 37 "
+     f"({pct(e10, 37)}\\%, {ci(e10, 37)}\\%)", e5 == 0),
     ("B2 exact = MC", "same decisions as with 1000 random block permutations",
      b2s["block5_exact"]["same_decisions_as_B1"] == 37 and b2s["block10_exact"]["same_decisions_as_B1"] == 37),
     ("B2 n assignments", f"$\\binom{{10}}{{5}}={b2s['block10_exact']['n_assignments']}$", True),
@@ -235,6 +237,56 @@ b1e = b1all[(b1all.evaluable.astype(str) == "True") & (b1all.design == "block10"
 nrej, mrej = int(b1e.rejected.sum()), int(b1e.rejected.max())
 claims.append(("rejected epochs", f"In total {nrej} epochs were rejected, at most {mrej} per "
                "recording.", True))
+
+# ---- internal review 4 (draft v10) ----
+b1k = {b: b1all[(b1all.evaluable.astype(str) == "True") & (b1all.design == f"block{b}")] for b in (5, 10)}
+k5t = int((b1k[5].p_trialwise < 0.05).sum())
+claims.append(("block5 trialwise CI", f"2 of 37 for blocks of 5 ({pct(k5t, 37)}\\%, {ci(k5t, 37)}\\%)", k5t == 2))
+dr = pd.read_csv(HERE / "tables" / "decision_rules.csv")
+lab = {("OpenBMI healthy", "C3/C4"): "OpenBMI C3/C4", ("OpenBMI healthy", "6 ch"): "OpenBMI 6 ch",
+       ("OpenBMI healthy", "20 ch"): "OpenBMI 20 ch", ("BCI IV-2a healthy", "C3/C4"): "IV-2a C3/C4",
+       ("DoC task-free", "C3/C4"): "DoC C3/C4", ("DoC task-free", "6 ch"): "DoC 6 ch"}
+for _, r in dr.iterrows():
+    cells = [f"{k} ({pct(k, r.n)}; {ci(k, r.n)})" for k in (r.naive_acc_gt_50, r.binomial_p_lt_05, r.permutation_p_lt_05)]
+    sup = "$^{a}$" if r.data.startswith("DoC") else ""
+    claims.append((f"rules CI {r.data} {r.montage}", f"{lab[(r.data, r.montage)]} ({r.n}){sup} & " + " & ".join(cells), True))
+tm = pd.read_csv(HERE / "tables" / "pseudo_trial_timing.csv")
+
+
+def mn(x):  # minutes, 1 decimal
+    return r1(x)
+
+
+claims += [
+    ("timing gap median", "median gap 69~s", int(round(tm.gap_median_s.median())) == 69),
+    ("timing gap range", f"was {int(tm.gap_median_s.min())}--{int(tm.gap_median_s.max())}~s per recording "
+     f"(median {int(round(tm.gap_median_s.median()))}~s)", True),
+    ("timing b10 main", f"a block of 10 spanned a median of {round(tm.block10_median_min.median())}~min", True),
+    ("timing blocks suppl", f"a median of {mn(tm.block5_median_min.median())}~min (per-recording medians "
+     f"{mn(tm.block5_median_min.min())}--{mn(tm.block5_median_min.max())}~min) for $b=5$, "
+     f"{mn(tm.block10_median_min.median())}~min ({mn(tm.block10_median_min.min())}--{mn(tm.block10_median_min.max())}~min) "
+     f"for $b=10$ and {mn(tm.block50_median_min.median())}~min ({mn(tm.block50_median_min.min())}--"
+     f"{mn(tm.block50_median_min.max())}~min) for $b=50$", True),
+    ("timing span", f"spanned a median of {r1(tm.span_h.median())}~h ({r1(tm.span_h.min())}--{r1(tm.span_h.max())}~h)", True),
+    ("timing recording", f"({r1(tm.recording_h.min())}--{r1(tm.recording_h.max())}~h, median {r1(tm.recording_h.median())}~h)",
+     True),
+    ("timing first/last", f"first {r1(100 * tm.first_frac.max())}\\% of the recording and the last after "
+     f"{r1(100 * tm.last_frac.min())}\\%", True),
+    ("timing adjacent share", f"{round(100 * tm.frac_gaps_zero.min())}--{round(100 * tm.frac_gaps_zero.max())}\\% of consecutive",
+     True),
+    ("timing longest gap", f"up to {round(tm.gap_max_s.max() / 60)}~min", True),
+    ("boundary gap range", f"0--{int(tm.boundary_gap_s.max())}~s (median {int(tm.boundary_gap_s.median())}~s)",
+     tm.boundary_gap_s.min() == 0),
+    ("boundary epoch sep", f"at least {r1(tm.boundary_epoch_sep_s.min())}~s apart in every recording (median "
+     f"{int(tm.boundary_epoch_sep_s.median())}~s)", not tm.boundary_within_filter.any()),
+]
+doc_all = pd.read_csv(HERE.parent / "outputs" / "o4_06_doc_null.csv")
+excl = doc_all[doc_all.evaluable.astype(str) != "True"].patient.tolist()
+claims.append(("reconciliation excluded", "(P26, P27, P33; all UWS)", excl == ["P26", "P27", "P33", "P35"]))
+n_uws = sum(v == "VS" for v in files.values())
+claims.append(("reconciliation unique", f"{len(files)} ({n_uws} UWS, {len(files) - n_uws} MCS)", len(doc_all) == len(files)))
+claims.append(("reconciliation excluded dx", "(P35; MCS)", files[35].startswith("MCS")
+               and all(files[i] == "VS" for i in (26, 27, 33))))
 
 fails = 0
 for name, text, ok in claims:

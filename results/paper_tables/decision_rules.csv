@@ -1,0 +1,7 @@
+data,montage,meaning,n,naive_acc_gt_50,binomial_p_lt_05,permutation_p_lt_05
+OpenBMI healthy,C3/C4,detection,54,49,23,29
+OpenBMI healthy,6 ch,detection,54,50,33,37
+OpenBMI healthy,20 ch,detection,54,52,40,43
+BCI IV-2a healthy,C3/C4,detection,9,8,5,7
+DoC task-free,C3/C4,false alarm,37,20,1,2
+DoC task-free,6 ch,false alarm,32,17,0,2

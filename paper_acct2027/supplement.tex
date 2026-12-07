@@ -1,4 +1,4 @@
-% Supplementary material for the ESCI 2027 paper (6-page version, draft v9, 2026-12-07)
+% Supplementary material for the ESCI 2027 paper (6-page version, draft v10, 2026-12-07)
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 \usepackage[T1]{fontenc}
@@ -29,7 +29,7 @@ This supplement gives details that were moved out of the main paper to keep it w
 
 \emph{Retained epochs.} After rejection, OpenBMI kept 93--100 training and 98--100 test epochs per person (mean 99.7 and 99.9), BCI IV-2a kept all 144, and DoC recordings kept 99--100 per phase.
 
-\emph{Train--test boundary.} In healthy data the training and test phases are separate recordings, filtered separately. In DoC EEG the whole night was filtered once and every training segment precedes every test segment; as the filters reach about 1~s, epochs of adjacent segments share at most about 0.1~s of unlabeled signal. The last training and first test segments were adjacent in 4 of 37 recordings.
+\emph{Train--test boundary.} In healthy data the training and test phases are separate recordings, filtered separately. In DoC EEG the whole night was filtered once and every training segment precedes every test segment; as the filters reach about 1~s, epochs of adjacent segments share at most about 0.1~s of unlabeled signal. The last training and first test segments were adjacent in 4 of 37 recordings; across recordings the gap between them was 0--490~s (median 70~s). The effective filter support is $\pm$1.0~s (251 taps at 250~Hz, $\pm$0.5~s per pass, forward and backward), so a filtered sample depends on raw EEG within 1.0~s on either side. The two analysis epochs closest to the boundary were at least 2.0~s apart in every recording (median 72~s), so their filter supports at most touch and they share no raw EEG apart from the short reach of the resampling filter ($<$0.1~s). This check is computed per recording by \texttt{posthoc\_boundary.py} and \texttt{posthoc\_timing.py} (tables \texttt{train\_test\_boundary.csv}, \texttt{pseudo\_trial\_timing.csv}).
 
 \emph{Seeds.} A master seed (20261020) was fixed in the protocol; each DoC recording used the seed $20261020+500000+i$, where $i$ is the patient number, for both segment selection and pseudo-labels. The patient-cluster bootstrap used seed 20261206.
 
@@ -61,6 +61,29 @@ Second night half & 2 (5.4; 1.5--17.7) & n/a \\
 \end{tabular}
 \end{table}
 
+Table~\ref{tab:rulesci} gives the post hoc decision-rule comparison of the main paper (Table III) with Wilson 95\% intervals.
+
+\begin{table}[!h]
+\caption{Decision rules with 95\% CIs: persons declared ``detected'', $k$ (\%; 95\% CI)}
+\label{tab:rulesci}
+\centering
+\setlength{\tabcolsep}{1.5pt}
+\scriptsize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Data, montage ($n$) & Acc.\,$>$\,50\% & Binomial & Permutation \\
+\midrule
+OpenBMI C3/C4 (54) & 49 (90.7; 80.1--96.0) & 23 (42.6; 30.3--55.8) & 29 (53.7; 40.6--66.3) \\
+OpenBMI 6 ch (54) & 50 (92.6; 82.4--97.1) & 33 (61.1; 47.8--73.0) & 37 (68.5; 55.3--79.3) \\
+OpenBMI 20 ch (54) & 52 (96.3; 87.5--99.0) & 40 (74.1; 61.1--83.9) & 43 (79.6; 67.1--88.2) \\
+IV-2a C3/C4 (9) & 8 (88.9; 56.5--98.0) & 5 (55.6; 26.7--81.1) & 7 (77.8; 45.3--93.7) \\
+DoC C3/C4 (37)$^{a}$ & 20 (54.1; 38.4--69.0) & 1 (2.7; 0.5--13.8) & 2 (5.4; 1.5--17.7) \\
+DoC 6 ch (32)$^{a}$ & 17 (53.1; 36.4--69.1) & 0 (0.0; 0.0--10.7) & 2 (6.3; 1.7--20.1) \\
+\bottomrule
+\multicolumn{4}{@{}l}{$^{a}$False alarms (no task).}
+\end{tabular}
+\end{table}
+
 \section*{S3. Predictive values (post hoc, scenario-based)}
 With the healthy C3/C4 sensitivity (53.7\%) as an optimistic patient value and the measured false-alarm rate (5.4\%), the PPV was 52.5\%, 63.7\% and 76.8\% at prevalences of 10\%, 15\% and 25\%, and the NPV 94.8\%, 92.1\% and 86.0\%. With the upper 95\% limit of the false-alarm rate (17.7\%) the PPV was 25.2\%, 34.9\% and 50.3\%. Fig.~\ref{fig:ppv} shows the PPV as a function of the assumed patient sensitivity. These are scenario estimates, not clinically validated predictive values.
 
@@ -72,7 +95,35 @@ With the healthy C3/C4 sensitivity (53.7\%) as an optimistic patient value and t
 \end{figure}
 
 \section*{S4. DoC dataset documentation and cohort}
-The dataset record~\cite{nekrasova2020data} gives 43 recordings in its description and 42 in its instructions; we obtained 42 files, two of which were byte-identical. One was excluded, leaving 41 unique recordings, each with a different patient number. Three had no 30-s window marked clean in both C3 and C4 by our preprocessing pipeline, and one stored C4 at 32~Hz, leaving 37 evaluable recordings with distinct patient numbers (26 UWS, 11 MCS). The companion paper~\cite{nekrasova2020sleep} analyzed 40 patients (17 female; aged 18--70 years, mean 43.2; traumatic 20, anoxic 13, vascular 6, inflammatory 1; median 3.5 months after injury). Neither source explains the difference between 40 patients and 41 unique files, and the paper's case numbers do not match the file names (the diagnosis agrees for 21 of 40), so these characteristics could not be linked to recordings; only the diagnosis in each file name was used. Given the inconsistent documentation, independence of the recordings can be assumed only as far as the patient numbers are correct.
+Table~\ref{tab:recon} summarizes the counts. The dataset record~\cite{nekrasova2020data} gives 43 recordings in its description and 42 in its instructions; we obtained 42 files, two of which were byte-identical. One was excluded, leaving 41 unique recordings, each with a different patient number. Three had no 30-s window marked clean in both C3 and C4 by our preprocessing pipeline, and one stored C4 at 32~Hz, leaving 37 evaluable recordings with distinct patient numbers (26 UWS, 11 MCS). The companion paper~\cite{nekrasova2020sleep} analyzed 40 patients (17 female; aged 18--70 years, mean 43.2; traumatic 20, anoxic 13, vascular 6, inflammatory 1; median 3.5 months after injury). Neither source explains the difference between 40 patients and 41 unique files, and the paper's case numbers do not match the file names (the diagnosis agrees for 21 of 40), so these characteristics could not be linked to recordings; only the diagnosis in each file name was used. Given the inconsistent documentation, independence of the recordings can be assumed only as far as the patient numbers are correct.
+
+\begin{table}[!h]
+\caption{Reconciliation of the DoC recordings (UWS: unresponsive wakefulness syndrome, file label VS; MCS: minimally conscious state)}
+\label{tab:recon}
+\centering
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}p{5.3cm}r@{}}
+\toprule
+Step & Recordings \\
+\midrule
+Dataset record: description / instructions & 43 / 42 \\
+Files obtained & 42 \\
+Byte-identical duplicate removed (P42 = P40) & $-$1 \\
+Unique recordings, distinct patient numbers & 41 (29 UWS, 12 MCS) \\
+No 30-s window clean in both C3 and C4 (P26, P27, P33; all UWS) & $-$3 \\
+C4 stored at 32~Hz (P35; MCS) & $-$1 \\
+\textbf{Evaluable recordings} & \textbf{37 (26 UWS, 11 MCS)} \\
+6-channel montage: clean in all six channels & 32 \\
+Companion paper (not linkable to files) & 40 patients \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Terminology.} ``Recording'' is the unit of analysis in the DoC data; each evaluable recording has a different patient number, and ``patient'' is used only where the clinical population is meant. ``Participant'' refers to healthy persons.
+
+\section*{S5. Timing of the DoC pseudo-trials}
+The 200 segments per recording were drawn from the 30-s windows clean in both C3 and C4 across the whole recording (4.0--6.0~h, median 6.0~h); the first segment lay within the first 7.6\% of the recording and the last after 96.5\% of it, and the segments spanned a median of 5.9~h (3.8--6.0~h). The median gap between consecutive segments was 39--82~s per recording (median 69~s); 1--7\% of consecutive segments were adjacent, and the longest gap was up to 65~min. Because blocks are formed from consecutive segments in time order, a block covered a median of 6.7~min (per-recording medians 3.9--7.7~min) for $b=5$, 15.2~min (8.5--17.5~min) for $b=10$ and 86.8~min (57.7--92.9~min) for $b=50$. At the bedside a block consists of trials given one after another, so it lasts only as long as its trials; our blocks of the same number of trials span much longer and align the labels with slower EEG changes. The blocked analysis therefore demonstrates the mechanism (slow drift aligned with blocked labels inflates a trial-wise test) rather than estimating the false-alarm rate of a particular bedside paradigm. Per-recording values: \texttt{pseudo\_trial\_timing.csv}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEctl,references}

@@ -1,0 +1,5 @@
+variant,n,n_evaluable,n_detected,sensitivity,sensitivity_wilson95,mean_accuracy,median_accuracy,mean_auc
+secondary detector (band power + LR),54,54,34,0.6296,"[0.4963, 0.7458]",0.6312,0.59,0.6772
+epoch 0.5-3.5 s,54,54,32,0.5926,"[0.4597, 0.7132]",0.6375,0.57,0.6881
+rejection 100 microvolt,54,54,28,0.5185,"[0.3885, 0.6461]",0.6233,0.565,0.6671
+rejection 200 microvolt,54,54,29,0.537,"[0.4061, 0.6631]",0.622,0.57,0.6669

@@ -1,0 +1,9 @@
+variant,n,n_evaluable,n_false_alarms,rate,wilson95,mean_auc,false_alarm_ids
+secondary detector (band power + LR),41,37,2,0.0541,"[0.015, 0.177]",0.4936,"P20,P29"
+epoch 0.5-3.5 s,41,37,1,0.027,"[0.0048, 0.1382]",0.511,P39
+rejection 100 microvolt,41,37,2,0.0541,"[0.015, 0.177]",0.5132,"P29,P39"
+rejection 200 microvolt,41,37,2,0.0541,"[0.015, 0.177]",0.5112,"P29,P39"
+100 pseudo-trials,41,37,0,0.0,"[-0.0, 0.0941]",0.4903,
+400 pseudo-trials,41,37,1,0.027,"[0.0048, 0.1382]",0.4986,P29
+first half of the night only,41,37,1,0.027,"[0.0048, 0.1382]",0.4813,P17
+second half of the night only,41,37,2,0.0541,"[0.015, 0.177]",0.4999,"P15,P19"

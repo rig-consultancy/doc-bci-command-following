@@ -61,6 +61,15 @@ This note gives the settings of the code (`src/o4/mi.py`, `step05`–`step08`, `
   - In DoC EEG the whole night is filtered once, before segments are cut and before any (pseudo-)label exists.
   - The 251-tap filter applied forward and backward reaches ±1 s. Epochs are 0.5–2.5 s inside 4-s segments, so the filter supports of epochs from adjacent segments only touch. They can share at most the short reach of the resampling filter (< 0.1 s) of unlabeled signal.
   - At the train–test boundary the last training and first test segments are adjacent in 4 of 37 recordings (`paper_acct2027/posthoc_boundary.py`).
+  - Validation (`paper_acct2027/posthoc_timing.py`): the two analysis epochs closest to the boundary are at least 2.0 s apart in every recording (median 72 s), equal to twice the ±1.0 s filter support, so they share no raw EEG apart from the resampling filter (< 0.1 s). Gap between the boundary segments: 0–490 s (median 70 s).
+
+## Timing of the DoC pseudo-trials
+- Segments are spread across the whole recording (4.0–6.0 h); median gap between consecutive segments 69 s.
+- Blocks are formed from consecutive segments in time order. A block spans a median of:
+  - 6.7 min for b = 5;
+  - 15.2 min for b = 10;
+  - 86.8 min for b = 50.
+- Per recording: `results/paper_tables/pseudo_trial_timing.csv`.
 
 ## Rejected epochs
 - Epochs above 150 µV peak-to-peak are removed from training and test sets before fitting and testing.

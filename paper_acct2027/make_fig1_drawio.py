@@ -46,7 +46,7 @@ vertex("False alarms (DoC EEG, no task)", "title", 670, 0, W, 30)
 h1 = vertex("<b>OpenBMI</b>: 54 participants; train: offline phase,<br>test: online phase (100 trials each)<br><br>"
             "<b>BCI Competition IV-2a</b>: 9 participants;<br>train: day 1, test: day 2 (144 trials each)",
             "healthy", 0, 40, W, 130)
-d1 = vertex("Overnight EEG, 37 evaluable DoC patients (26 UWS, 11 MCS); 200 random clean 4-s segments: "
+d1 = vertex("Overnight EEG, 37 evaluable DoC recordings (26 UWS, 11 MCS); 200 random clean 4-s segments: "
             "first 100 = train, last 100 = test; balanced 'left/right' pseudo-commands, random (primary) "
             "or in blocks of 5, 10, 50 (post hoc)", "doc", 670, 40, W, 130)
 SW, G, Y = 235, 20, 215

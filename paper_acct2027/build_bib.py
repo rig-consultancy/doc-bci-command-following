@@ -62,6 +62,8 @@ MANUAL = {
 # (checked against volume/issue: Neurocrit Care 40(1) 2024, Neurosci Bull 39(2) 2023,
 # Brain Topogr 23(2) 2010). Review 1, point 10a.
 YEAR_FIX = {"claassen2024gap": "2024", "he2023bci": "2023", "vidaurre2010": "2010"}
+# Article numbers / status not in the doi.org BibTeX (checked on api.crossref.org, 2026-12-07; review 4, point 10).
+NOTE_FIX = {"flo2025": "Art. no. 68", "li2026cmd": "Art. no. 795", "egawa2026": "early access"}
 
 HERE = Path(__file__).resolve().parent
 out, log = [], ["# Reference check", "", "Every entry below was downloaded from doi.org (publisher metadata) by build_bib.py.", "",
@@ -85,6 +87,8 @@ for key, doi in REFS.items():
     bib = re.sub(r"\s+and\s*\}", "}", bib)  # Crossref drops group authors but leaves a trailing "and" (prints "a.")
     if key in YEAR_FIX:
         bib = re.sub(r"year\s*=\s*\{?\d{4}\}?", f"year={{{YEAR_FIX[key]}}}", bib)
+    if key in NOTE_FIX:
+        bib = re.sub(r"\}\s*$", f", note={{{NOTE_FIX[key]}}} }}", bib)
     year = re.search(r"year\s*=\s*\{?(\d{4})", bib)
     log.append(f"| {key} | {doi} | {year.group(1) if year else '?'} | {(title.group(1) if title else '?')[:80]} |")
     out.append(bib)
