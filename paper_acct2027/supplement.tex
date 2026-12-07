@@ -1,0 +1,79 @@
+% Supplementary material for the ESCI 2027 paper (6-page version, draft v9, 2026-12-07)
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\graphicspath{{figures/}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\title{Supplementary Material: False-Alarm and Sensitivity Evaluation of a Two-Channel Motor-Imagery Brain--Computer Interface Test for Command-Following in Disorders of Consciousness}
+\author{\IEEEauthorblockN{Raji Ajith Panickar, Maheshwari Biradar, Prabhat Ranjan}}
+\maketitle
+
+This supplement gives details that were moved out of the main paper to keep it within six pages. Code, frozen protocol and implementation notes (REPRODUCIBILITY.md) are at \url{https://github.com/rig-consultancy/doc-bci-command-following}.
+
+\section*{S1. Extended methods}
+\emph{Filtering.} Polyphase resampling to 250~Hz; an 8--30~Hz band-pass FIR filter (251 taps, Hamming window; $-6$~dB at 8 and 30~Hz, about 3.3~Hz transition width) applied forward and backward (zero phase, $-12$~dB at the cutoffs) to the continuous recording before epoching; epochs 0.5--2.5~s after the cue, linear detrending, and rejection of epochs above 150~$\mu$V peak-to-peak in any channel of the montage in use.
+
+\emph{Recording references.} No re-referencing was applied. OpenBMI is nasion-referenced~\cite{lee2019openbmi}; BCI IV-2a was recorded against the left mastoid~\cite{tangermann2012}; in the DoC files the channels labeled C3 and C4 were used as stored (the files do not state their reference; the study used earlobe electrodes~\cite{nekrasova2020sleep}).
+
+\emph{Detector.} Common spatial patterns (CSP)~\cite{ramoser2000} were computed from the class-mean trace-normalized covariance matrices of the training trials by a generalized eigendecomposition, keeping one filter from each end of the spectrum for two channels (three for 6 or more channels); the log-variance of the filtered epochs was used as features. Linear discriminant analysis with analytic Ledoit--Wolf shrinkage~\cite{ledoit2004} was fitted on the same training trials. This detector is interpretable, has few parameters and is recommended for small training sets~\cite{lotte2018}.
+
+\emph{Retained epochs.} After rejection, OpenBMI kept 93--100 training and 98--100 test epochs per person (mean 99.7 and 99.9), BCI IV-2a kept all 144, and DoC recordings kept 99--100 per phase.
+
+\emph{Train--test boundary.} In healthy data the training and test phases are separate recordings, filtered separately. In DoC EEG the whole night was filtered once and every training segment precedes every test segment; as the filters reach about 1~s, epochs of adjacent segments share at most about 0.1~s of unlabeled signal. The last training and first test segments were adjacent in 4 of 37 recordings.
+
+\emph{Seeds.} A master seed (20261020) was fixed in the protocol; each DoC recording used the seed $20261020+500000+i$, where $i$ is the patient number, for both segment selection and pseudo-labels. The patient-cluster bootstrap used seed 20261206.
+
+\emph{Rejected epochs in the blocked designs.} Rejected epochs were removed first; a block kept its label with fewer trials, and the exact block-wise enumeration used the actual block sizes, so balance is kept at block level. In total 6 epochs were rejected, at most 2 per recording.
+
+\section*{S2. Prespecified robustness variants}
+Table~\ref{tab:robust} lists all eight prespecified variants. The DoC false-alarm rate stayed between 0\% and 5.4\%, and the false alarms involved different recordings in different variants. In OpenBMI the C3/C4 test detected between 28 and 34 of the 54 participants. The band-power detector (log band power in the 8--13 and 13--30~Hz bands with logistic regression) detected 34 (63.0\%) with the same DoC false-alarm rate (5.4\%), but its two false alarms were in different patients. The other variants changed the epoch length (0.5--3.5~s), rejection threshold (100 or 200~$\mu$V), number of pseudo-trials (100 or 400) and night half.
+
+\begin{table}[!h]
+\caption{Prespecified robustness variants (C3/C4): false alarms in DoC EEG (of 37) and healthy detections in OpenBMI (of 54), $k$ (\%; 95\% CI)}
+\label{tab:robust}
+\centering
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Variant & DoC false alarms & OpenBMI detected \\
+\midrule
+Primary (CSP + LDA) & 2 (5.4; 1.5--17.7) & 29 (53.7; 40.6--66.3) \\
+Band power + LR & 2 (5.4; 1.5--17.7) & 34 (63.0; 49.6--74.6) \\
+Epoch 0.5--3.5 s & 1 (2.7; 0.5--13.8) & 32 (59.3; 46.0--71.3) \\
+Rejection 100 $\mu$V & 2 (5.4; 1.5--17.7) & 28 (51.9; 38.9--64.6) \\
+Rejection 200 $\mu$V & 2 (5.4; 1.5--17.7) & 29 (53.7; 40.6--66.3) \\
+100 pseudo-trials & 0 (0.0; 0.0--9.4) & n/a \\
+400 pseudo-trials & 1 (2.7; 0.5--13.8) & n/a \\
+First night half & 1 (2.7; 0.5--13.8) & n/a \\
+Second night half & 2 (5.4; 1.5--17.7) & n/a \\
+\bottomrule
+\multicolumn{3}{@{}p{\columnwidth}@{}}{\footnotesize n/a: the variant changes only the DoC pseudo-trials.}
+\end{tabular}
+\end{table}
+
+\section*{S3. Predictive values (post hoc, scenario-based)}
+With the healthy C3/C4 sensitivity (53.7\%) as an optimistic patient value and the measured false-alarm rate (5.4\%), the PPV was 52.5\%, 63.7\% and 76.8\% at prevalences of 10\%, 15\% and 25\%, and the NPV 94.8\%, 92.1\% and 86.0\%. With the upper 95\% limit of the false-alarm rate (17.7\%) the PPV was 25.2\%, 34.9\% and 50.3\%. Fig.~\ref{fig:ppv} shows the PPV as a function of the assumed patient sensitivity. These are scenario estimates, not clinically validated predictive values.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.9\columnwidth]{fig3_ppv.pdf}
+\caption{Post hoc, scenario-based predictive values of a single C3/C4 result as a function of the assumed sensitivity in patients, at command-following prevalences in the range of recent cohorts~\cite{bodien2024,li2026cmd,egawa2026}, with the measured false-alarm rate (5.4\%) or its upper 95\% limit (17.7\%). Vertical line: sensitivity in healthy participants (53.7\%).}
+\label{fig:ppv}
+\end{figure}
+
+\section*{S4. DoC dataset documentation and cohort}
+The dataset record~\cite{nekrasova2020data} gives 43 recordings in its description and 42 in its instructions; we obtained 42 files, two of which were byte-identical. One was excluded, leaving 41 unique recordings, each with a different patient number. Three had no 30-s window marked clean in both C3 and C4 by our preprocessing pipeline, and one stored C4 at 32~Hz, leaving 37 evaluable recordings with distinct patient numbers (26 UWS, 11 MCS). The companion paper~\cite{nekrasova2020sleep} analyzed 40 patients (17 female; aged 18--70 years, mean 43.2; traumatic 20, anoxic 13, vascular 6, inflammatory 1; median 3.5 months after injury). Neither source explains the difference between 40 patients and 41 unique files, and the paper's case numbers do not match the file names (the diagnosis agrees for 21 of 40), so these characteristics could not be linked to recordings; only the diagnosis in each file name was used. Given the inconsistent documentation, independence of the recordings can be assumed only as far as the patient numbers are correct.
+
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEctl,references}
+\end{document}

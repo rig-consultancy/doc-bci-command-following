@@ -1,6 +1,6 @@
-"""Check that every result number in main.tex is recomputed from the frozen outputs (../outputs/final).
+"""Check that every result number in main.tex and supplement.tex is recomputed from the frozen outputs (../outputs/final).
 
-Each claim = (text that must appear in main.tex, value recomputed from the CSVs formatted the same way).
+Each claim = (text that must appear in main.tex or supplement.tex, value recomputed from the CSVs formatted the same way).
 Run: ../.venv/bin/python verify_numbers.py   -> exits 1 if any claim fails.
 """
 import sys
@@ -11,7 +11,7 @@ from scipy.stats import binomtest, norm
 
 HERE = Path(__file__).resolve().parent
 F = HERE.parent / "outputs" / "final"
-TEX = (HERE / "main.tex").read_text()
+TEX = (HERE / "main.tex").read_text() + "\n" + (HERE / "supplement.tex").read_text()
 
 
 def load(name):
@@ -110,7 +110,12 @@ def spv(s, case, prev=0.15):
 claims += [
     ("PPV C3/C4 15%", f"correct in {pv(0.15, 'C3/C4', 'ppv')} of cases (PPV)", True),
     ("NPV C3/C4 15%", f"negative result in {pv(0.15, 'C3/C4', 'npv')}", True),
-    ("PPV 10/25%", f"the PPV was {pv(0.10, 'C3/C4', 'ppv')} and {pv(0.25, 'C3/C4', 'ppv')}", True),
+    ("PPV 10/15/25% (suppl.)", f"the PPV was {pv(0.10, 'C3/C4', 'ppv')}, {pv(0.15, 'C3/C4', 'ppv')} and "
+     f"{pv(0.25, 'C3/C4', 'ppv')} at prevalences", True),
+    ("NPV 10/15/25% (suppl.)", f"and the NPV {pv(0.10, 'C3/C4', 'npv')}, {pv(0.15, 'C3/C4', 'npv')} and "
+     f"{pv(0.25, 'C3/C4', 'npv')}", True),
+    ("PPV upper CI 10/15/25% (suppl.)", f"the PPV was {pv(0.10, 'C3/C4, upper CI', 'ppv')}, "
+     f"{pv(0.15, 'C3/C4, upper CI', 'ppv')} and {pv(0.25, 'C3/C4, upper CI', 'ppv')}.", True),
     ("upper-CI f", f"with a false-alarm rate of {r1(100 * ppv.loc[(0.15, 'C3/C4, upper CI'), 'false_alarm'])}\\%", True),
     ("PPV upper CI 15%", f"the PPV at 15\\% fell to {pv(0.15, 'C3/C4, upper CI', 'ppv')}", True),
     ("PPV upper CI s=20%", f"and to {spv(0.2, 'upper CI')}\\% with a patient sensitivity of 20\\%", True),
@@ -224,12 +229,12 @@ claims.append(("cumulative training", "Training on session 1 plus the session-2 
 
 bd = pd.read_csv(HERE / "tables" / "train_test_boundary.csv")
 nadj = int((bd.gap_s < 1e-6).sum())
-claims.append(("boundary adjacent", f"at the train--test boundary in {nadj} of {len(bd)} recordings", True))
+claims.append(("boundary adjacent", f"were adjacent in {nadj} of {len(bd)} recordings", True))
 b1all = pd.read_csv(HERE.parent / "outputs" / "o4_B1_block_design.csv")
 b1e = b1all[(b1all.evaluable.astype(str) == "True") & (b1all.design == "block10")]
 nrej, mrej = int(b1e.rejected.sum()), int(b1e.rejected.max())
-claims.append(("rejected epochs", f"({nrej} epochs were rejected in total, at most {mrej} per "
-               "recording)", True))
+claims.append(("rejected epochs", f"In total {nrej} epochs were rejected, at most {mrej} per "
+               "recording.", True))
 
 fails = 0
 for name, text, ok in claims:
